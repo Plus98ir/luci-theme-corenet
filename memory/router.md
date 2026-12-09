@@ -5,3 +5,6 @@
 - Screenshots: Playwright (pip, channel=chrome) with a temp ubus session cookie `sysauth_http` (ubus call session create, grant access-group all + ubus/uci/file *). Destroy the session after. Pattern: scratchpad readme_shots.py.
 - uclient-fetch `wget` times out to github.com; `curl -L` works.
 - 2026-11-12: all 59 menu pages load without JS errors (EN/FA, dark/light, 390px mobile).
+- Test session gotcha: granting access-group "*" is NOT enough (LuCI checks named groups -> 403 + X-LuCI-Login-Required). Grant every group name from /usr/share/rpcd/acl.d/*.json (ucode loop), plus ubus/uci/file *. Playwright: launch with --no-proxy-server (PC has http_proxy 127.0.0.1:10807).
+- Don't `rm -rf /tmp/luci-*` / restart uhttpd without need - it was not the cause of anything.
+- 2026-12-10: downloads.openwrt.org (Fastly 151.101.x) times out from the router (TLS hangs) -> apk update hangs, LuCI shows "XHR request aborted by browser" (uhttpd script_timeout 60). Working mirrors: ftp.halifax.rwth-aachen.de/openwrt (fastest), mirrors.cloud.tencent.com/openwrt, mirrors.tuna.tsinghua.edu.cn/openwrt, mirrors.ustc.edu.cn/openwrt. PassWall feeds go through /www/cgi-bin/sf-mirror (redirect CGI in /etc/thirdparty).

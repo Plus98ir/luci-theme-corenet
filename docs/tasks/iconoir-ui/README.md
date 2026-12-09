@@ -2,4 +2,4 @@
 
 | Task | What | Status |
 |---|---|---|
-| [T1](T1.md) | Sidebar footer wrap, one open group, Iconoir everywhere, port status | in progress |
+| [T1](T1.md) | Sidebar footer wrap, one open group, Iconoir everywhere, port status, Dismiss | done (deployed to test router, not released) |
