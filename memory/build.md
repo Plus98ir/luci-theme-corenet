@@ -1,0 +1,8 @@
+# Build / CI / feed
+
+- No apk-tools mkpkg on router or PC (no WSL/Docker): build with the OpenWrt SDK in GitHub Actions (.github/workflows/build.yml, x86_64 25.12.6 SDK).
+- CI signs with secret APK_SIGN_KEY, verifies with corenet.pem; tag v* -> release (apk + corenet.pem).
+- apk feed: CI runs `apk mkndx --sign-key`, publishes pages/apk to gh-pages -> https://corenetbase.com/luci-theme-corenet/apk/packages.adb (via Cloudflare). Users add it to customfeeds.list.
+- LuCI Software upload runs plain `apk add` -> users add corenet.pem once in System > Administration > Repo Public Keys.
+- LUCI_MINIFY_CSS:=0 - csstidy merged the two Vazirmatn @font-face rules and dropped the regular weight.
+- keep_files: false wipes gh-pages each release - a web page must be added to the workflow pages dir.
