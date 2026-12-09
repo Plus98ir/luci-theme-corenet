@@ -8,3 +8,4 @@
 - Test session gotcha: granting access-group "*" is NOT enough (LuCI checks named groups -> 403 + X-LuCI-Login-Required). Grant every group name from /usr/share/rpcd/acl.d/*.json (ucode loop), plus ubus/uci/file *. Playwright: launch with --no-proxy-server (PC has http_proxy 127.0.0.1:10807).
 - Don't `rm -rf /tmp/luci-*` / restart uhttpd without need - it was not the cause of anything.
 - 2026-12-10: downloads.openwrt.org (Fastly 151.101.x) times out from the router (TLS hangs) -> apk update hangs, LuCI shows "XHR request aborted by browser" (uhttpd script_timeout 60). Working mirrors: ftp.halifax.rwth-aachen.de/openwrt (fastest), mirrors.cloud.tencent.com/openwrt, mirrors.tuna.tsinghua.edu.cn/openwrt, mirrors.ustc.edu.cn/openwrt. PassWall feeds go through /www/cgi-bin/sf-mirror (redirect CGI in /etc/thirdparty).
+- 2026-12-10: router now uses the RWTH mirror (switched with the theme; original /etc/apk/repositories.d/distfeeds.list.corenet-orig).

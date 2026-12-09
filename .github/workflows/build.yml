@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    name: apk (OpenWrt 25.12+)
     runs-on: ubuntu-24.04
     env:
       OPENWRT_VERSION: "25.12.6"
@@ -77,15 +78,69 @@ jobs:
             out/*.apk
             out/corenet.pem
 
+  ipk:
+    name: ipk (OpenWrt 24.10 / opkg)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download OpenWrt 24.10 SDK
+        run: |
+          ver=$(curl -fsSL https://downloads.openwrt.org/releases/ | grep -o '24\.10\.[0-9]*' | sort -uV | tail -1)
+          echo "OpenWrt $ver"
+          base="https://downloads.openwrt.org/releases/$ver/targets/x86/64"
+          sdk=$(curl -fsSL "$base/sha256sums" | grep -o 'openwrt-sdk-[^ ]*\.tar\.zst' | head -1)
+          echo "SDK: $sdk"
+          curl -fsSL "$base/$sdk" -o sdk.tar.zst
+          mkdir sdk
+          tar --zstd -xf sdk.tar.zst -C sdk --strip-components=1
+
+      - name: Build package
+        working-directory: sdk
+        run: |
+          ./scripts/feeds update base luci
+          ./scripts/feeds install luci-base
+          cp -r ../luci-theme-corenet package/
+          make defconfig
+          make package/luci-theme-corenet/compile V=s -j"$(nproc)"
+          mkdir -p ../out
+          find bin -name 'luci-theme-corenet*.ipk' -exec cp {} ../out/ \;
+          ls -la ../out
+          test -n "$(ls ../out/*.ipk)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luci-theme-corenet-ipk
+          path: out/*.ipk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [ build, ipk ]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: File names
+        run: |
+          ls -la out
+          echo "APK=$(cd out && ls *.apk | head -1)" >> "$GITHUB_ENV"
+          echo "IPK=$(cd out && ls *.ipk | head -1)" >> "$GITHUB_ENV"
+
       - name: Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             out/*.apk
+            out/*.ipk
             out/corenet.pem
           body: |
-            CoreNet LuCI theme for OpenWrt 25.12+ (apk, all architectures).
+            CoreNet LuCI theme - all architectures.
+            - OpenWrt **25.12+** (apk): `${{ env.APK }}`
+            - OpenWrt **24.10** (opkg): `${{ env.IPK }}` - upload it in System › Software › Upload Package… (no key needed)
 
             **Install from LuCI**
             1. System › Administration › Repo Public Keys: paste the key below - one time only.
@@ -106,7 +161,11 @@ jobs:
 
             **Install from SSH**
             ```
+            # OpenWrt 25.12+
             curl -sL -o /etc/apk/keys/corenet.pem https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/corenet.pem
             curl -sL -o /tmp/corenet.apk https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ env.APK }}
             apk add /tmp/corenet.apk
+            # OpenWrt 24.10
+            curl -sL -o /tmp/corenet.ipk https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ env.IPK }}
+            opkg install /tmp/corenet.ipk
             ```

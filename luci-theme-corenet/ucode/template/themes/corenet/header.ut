@@ -12,7 +12,7 @@
 	const cn = config.corenet ?? {};
 	const def_lang = match(cn.lang ?? '', /^(fa|en)$/) ? cn.lang : (match(dispatcher.lang ?? '', /^fa/) ? 'fa' : 'auto');
 	const def_theme = match(cn.theme ?? '', /^(dark|light|auto)$/) ? cn.theme : 'dark';
-	const ver = '1.1.0';
+	const ver = '1.2.0';
 
 	http.prepare_content('text/html; charset=UTF-8');
 -%}
@@ -43,7 +43,7 @@
 		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="darkreader-lock">
-		<meta name="theme-color" content="#05070d">
+		<meta name="theme-color" content="#000000">
 		<link rel="stylesheet" href="{{ media }}/base.css?v={{ ver }}">
 		<link rel="stylesheet" media="only screen and (max-device-width: 854px)" href="{{ media }}/base-mobile.css?v={{ ver }}">
 		<link rel="stylesheet" href="{{ media }}/corenet.css?v={{ ver }}">

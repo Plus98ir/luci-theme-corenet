@@ -79,6 +79,8 @@ const callProcs = rpc.declare({ object: 'luci', method: 'getProcessList', expect
 const callUpgrades = rpc.declare({ object: 'luci.corenet', method: 'upgrades', params: [ 'force' ], expect: { '': {} } });
 const callUpgStart = rpc.declare({ object: 'luci.corenet', method: 'upgrade_start', params: [ 'packages' ], expect: { '': {} } });
 const callUpgStatus = rpc.declare({ object: 'luci.corenet', method: 'upgrade_status', expect: { '': {} } });
+const callMirrorList = rpc.declare({ object: 'luci.corenet', method: 'mirror_list', expect: { '': {} } });
+const callMirrorSet = rpc.declare({ object: 'luci.corenet', method: 'mirror_set', params: [ 'id' ], expect: { '': {} } });
 
 /* kernel modules must match the running kernel - they are upgraded by a firmware sysupgrade */
 const UPG_SKIP = /^(kmod-|kernel$)/;
@@ -220,7 +222,7 @@ return baseclass.extend({
 		if (L.env.dispatchpath.join('/') == 'admin/status/overview')
 			this.startDash();
 
-		if (L.env.dispatchpath.join('/') == 'admin/system/package-manager')
+		if (/^admin\/system\/(package-manager|opkg)$/.test(L.env.dispatchpath.join('/')))
 			this.initUpgradeAll();
 	},
 
@@ -940,6 +942,15 @@ return baseclass.extend({
 			anchor.parentNode.insertBefore(document.createTextNode(' '), btn);
 			this.upgBtn = btn;
 			this.upgLbl = lbl;
+
+			const mb = E('button', { 'class': 'btn cn-upg-btn cn-mirror-btn', 'type': 'button', 'title': t('mirror') });
+			mb.appendChild(svg('server'));
+			mb.appendChild(txt('span', null, t('mirror')));
+			mb.addEventListener('click', () => this.mirrorDialog(false));
+			btn.parentNode.insertBefore(mb, btn.nextSibling);
+			btn.parentNode.insertBefore(document.createTextNode(' '), mb);
+			this.updAnchor = anchor;
+			this.watchUpdateErrors();
 			this.refreshUpgCount(false);
 
 			/* "Update lists..." refreshes the indexes - recount when its dialog closes */
@@ -958,6 +969,95 @@ return baseclass.extend({
 			});
 		};
 		find();
+	},
+
+	/* "Update lists..." failed (server did not answer, request cut off): offer a mirror once per page */
+	watchUpdateErrors() {
+		const mc = document.querySelector('#maincontent') || document.body;
+		const bad = /\b(apk|opkg) update\b/i;
+		const check = (n) => {
+			if (this.mirrorAsked || !n.classList || !n.classList.contains('alert-message'))
+				return;
+			if (bad.test(n.textContent || '')) {
+				this.mirrorAsked = true;
+				window.setTimeout(() => this.mirrorDialog(true), 300);
+			}
+		};
+		new MutationObserver((list) => list.forEach((mu) => mu.addedNodes.forEach((n) => { if (n.nodeType == 1) check(n); })))
+			.observe(mc, { childList: true });
+	},
+
+	mirrorDialog(auto) {
+		const head = [];
+		if (auto) head.push(txt('div', 'cn-upg-warn', t('mirror_auto')));
+		head.push(txt('p', null, t('mirror_intro')));
+		ui.showModal(t('mirror'), [ this.rtlBox(head.concat([ E('p', { 'class': 'spinning' }, [ t('mirror_testing') ]) ])) ]);
+
+		L.resolveDefault(callMirrorList(), { error: 'rpc' }).then((res) => {
+			if (!res || res.error || !Array.isArray(res.mirrors)) {
+				ui.showModal(t('mirror'), [
+					this.rtlBox(head.concat([ txt('div', 'cn-upg-warn', res && res.error == 'nofeeds' ? t('mirror_nofeeds') : t('mirror_fail').replace('%s', (res && res.error) || '?')) ])),
+					E('div', { 'class': 'right' }, [ E('button', { 'class': 'btn', 'click': ui.hideModal }, [ t('close') ]) ])
+				]);
+				return;
+			}
+
+			const cur = res.mirrors.find((m) => m.current);
+			const okList = res.mirrors.filter((m) => m.ok).sort((a, b) => (a.ms || 1e9) - (b.ms || 1e9));
+			let pick = (cur && cur.ok) ? cur.id : (okList[0] || cur || res.mirrors[0]).id;
+
+			const list = E('div', { 'class': 'cn-mir-list' });
+			res.mirrors.forEach((m) => {
+				const row = E('label', { 'class': 'cn-mir' + (m.ok ? ' ok' : ' bad') });
+				const rb = E('input', { 'type': 'radio', 'name': 'cn-mir', 'value': m.id });
+				rb.checked = m.id == pick;
+				rb.addEventListener('change', () => { pick = m.id; });
+				row.appendChild(rb);
+				const tw = E('span', { 'class': 'cn-mir-t' });
+				tw.appendChild(txt('b', 'cn-ltr', m.name));
+				tw.appendChild(txt('small', 'cn-ltr', m.url.replace(/^https?:\/\//, '')));
+				row.appendChild(tw);
+				if (m.current) row.appendChild(txt('span', 'cn-mir-cur', t('mirror_current')));
+				row.appendChild(txt('span', 'cn-mir-s', m.ok ? (m.ms != null ? t('mirror_ok').replace('%d', num(m.ms)) : '✓') : t('mirror_noanswer')));
+				list.appendChild(row);
+			});
+
+			const foot = [];
+			if (res.backup) foot.push(txt('p', 'cn-upg-note', t('mirror_backup').replace('%s', '\u2066' + res.file + '.corenet-orig\u2069')));
+
+			ui.showModal(t('mirror'), [
+				this.rtlBox(head.concat([ list ], foot)),
+				E('div', { 'class': 'right' }, [
+					E('button', { 'class': 'btn', 'click': ui.hideModal }, [ t('cancel') ]),
+					' ',
+					E('button', {
+						'class': 'btn cbi-button-action important',
+						'click': () => {
+							L.resolveDefault(callMirrorSet(pick), { error: 'rpc' }).then((r) => {
+								if (!r || !r.ok) {
+									ui.hideModal();
+									ui.addNotification(null, E('p', {}, [ t('mirror_fail').replace('%s', (r && r.error) || '?') ]), 'error');
+									return;
+								}
+								const m = res.mirrors.find((x) => x.id == pick) || {};
+								ui.showModal(t('mirror'), [
+									this.rtlBox([ txt('div', 'cn-upg-info', t('mirror_done').replace('%s', m.name || r.base)) ]),
+									E('div', { 'class': 'right' }, [
+										E('button', { 'class': 'btn', 'click': ui.hideModal }, [ t('close') ]),
+										' ',
+										E('button', { 'class': 'btn cbi-button-action important', 'click': () => {
+											ui.hideModal();
+											this.mirrorAsked = false;
+											if (this.updAnchor) window.setTimeout(() => this.updAnchor.click(), 200);
+										} }, [ t('update_now') ])
+									])
+								]);
+							});
+						}
+					}, [ t('mirror_use') ])
+				])
+			]);
+		});
 	},
 
 	refreshUpgCount(force) {

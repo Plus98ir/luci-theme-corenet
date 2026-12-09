@@ -1,6 +1,6 @@
 <h1 align="center">CoreNet — LuCI theme for OpenWrt</h1>
 
-<p align="center"><a href="https://hits.sh/github.com/Plus98ir/luci-theme-corenet/"><img src="https://hits.sh/github.com/Plus98ir/luci-theme-corenet.svg?style=for-the-badge&label=views&color=f38020" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a> <a href="https://github.com/Plus98ir/luci-theme-corenet/releases/latest"><img src="https://img.shields.io/github/v/release/Plus98ir/luci-theme-corenet?style=for-the-badge&label=release&color=8b7cf6" alt="Latest release"></a> <a href="https://openwrt.org/"><img src="https://img.shields.io/badge/OpenWrt-25.12%2B%20(apk)-00b5e2?style=for-the-badge" alt="OpenWrt 25.12+"></a></p>
+<p align="center"><a href="https://hits.sh/github.com/Plus98ir/luci-theme-corenet/"><img src="https://hits.sh/github.com/Plus98ir/luci-theme-corenet.svg?style=for-the-badge&label=views&color=f38020" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a> <a href="https://github.com/Plus98ir/luci-theme-corenet/releases/latest"><img src="https://img.shields.io/github/v/release/Plus98ir/luci-theme-corenet?style=for-the-badge&label=release&color=8b7cf6" alt="Latest release"></a> <a href="https://openwrt.org/"><img src="https://img.shields.io/badge/OpenWrt-25.12%2B%20apk%20%C2%B7%2024.10%20ipk-00b5e2?style=for-the-badge" alt="OpenWrt 25.12+ apk, 24.10 ipk"></a></p>
 
 <div align="center">
 
@@ -49,6 +49,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 | 🔎 **Menu search** | Press `Ctrl+K` or `/` and type in English or Persian (`wifi`, `رمز`, `backup`, `پسوال`…). Arrow keys + Enter to jump. |
 | 📊 **Live dashboard** | On Status › Overview: internet + public IP, uptime and load, memory, storage (warns above 80 %), connected clients, Wi-Fi radios with channel / power / clients, proxy status (PassWall, PassWall 2, OpenClash, HomeProxy, Nikki) and available package updates. |
 | ⬆️ **Upgrade all** | A button next to *Update lists…* on System › Software. Shows the list first, skips kernel modules, runs `apk upgrade` on the router in the background with a live log, and keeps going even if the web panel restarts. |
+| 🌍 **Package server switch** | If *Update lists…* gets no answer (downloads.openwrt.org blocked or slow), CoreNet tests official mirrors from the router and offers to switch with one click — also available any time with the **Package server** button. The original feed list is kept. |
 | 💡 **Help on every page** | A short card explains what the page does, with warnings for risky settings (WAN, firewall, flashing…). Bilingual. |
 | 🌐 **English / Persian** | One click switches the menus, help and dashboard; Persian mirrors the layout to right-to-left and uses Persian digits. Vazirmatn font is built in (works offline). |
 | 🌗 **Dark · Light · Auto** | Remembered per browser. |
@@ -68,6 +69,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
    -----END PUBLIC KEY-----
    ```
 2. Download the `.apk` from [Releases](https://github.com/Plus98ir/luci-theme-corenet/releases/latest), then **System › Software › Upload Package…**
+   On **OpenWrt 24.10** take the `.ipk` file instead (no key needed, skip step 1).
 3. **System › System › Language and Style** → pick **CoreNet**, then reload the page with `Ctrl+F5`.
 
 **Get updates in System › Software** — add this line to `/etc/apk/repositories.d/customfeeds.list`:
@@ -95,7 +97,7 @@ apk update && apk add luci-theme-corenet
 
 ### Requirements
 
-OpenWrt **25.12 or newer** (apk package manager, ucode LuCI). The package is architecture-independent (`noarch`).
+OpenWrt **25.12 or newer** (`.apk`) or **24.10** (`.ipk`, opkg). The package is architecture-independent (`noarch`), so it installs on every router model.
 
 ### Build from source
 

@@ -64,7 +64,20 @@ window.CN_HELP = {
 		upg_lost: { en: 'Lost connection to the router - the web panel is probably restarting. The upgrade continues on the router; reload the page in a minute.', fa: 'ارتباط با روتر قطع شد؛ احتمالاً پنل در حال ری‌استارت است. آپگرید روی روتر ادامه دارد؛ یک دقیقه بعد صفحه را دوباره باز کنید.' },
 		reload: { en: 'Reload page', fa: 'بارگذاری دوباره' },
 		cancel: { en: 'Cancel', fa: 'انصراف' },
-		close: { en: 'Close', fa: 'بستن' }
+		close: { en: 'Close', fa: 'بستن' },
+		mirror: { en: 'Package server', fa: 'سرور پکیج' },
+		mirror_auto: { en: 'The package server did not answer, so the lists could not be updated. A mirror (copy) of the OpenWrt server may work better from your network.', fa: 'سرور پکیج جواب نداد و لیست‌ها به‌روز نشد. یک میرور (نسخه‌ی کپی) از سرور OpenWrt ممکن است از اینترنت شما بهتر جواب بدهد.' },
+		mirror_intro: { en: 'Choose where the router downloads OpenWrt packages from. All servers carry the same signed packages.', fa: 'انتخاب کنید روتر پکیج‌های OpenWrt را از کجا دانلود کند. همه‌ی سرورها همان پکیج‌های امضاشده را دارند.' },
+		mirror_testing: { en: 'Testing the servers from the router…', fa: 'در حال تست سرورها از روی روتر…' },
+		mirror_ok: { en: 'answers in %d ms', fa: 'جواب در %d میلی‌ثانیه' },
+		mirror_noanswer: { en: 'no answer', fa: 'جواب نمی‌دهد' },
+		mirror_current: { en: 'in use', fa: 'فعلی' },
+		mirror_use: { en: 'Use this server', fa: 'استفاده از این سرور' },
+		mirror_done: { en: 'The router now uses %s. Press “Update lists…” to fetch the package lists.', fa: 'روتر حالا از %s استفاده می‌کند. «Update lists…» را بزنید تا لیست پکیج‌ها گرفته شود.' },
+		mirror_fail: { en: 'Could not change the package server (%s).', fa: 'تغییر سرور پکیج انجام نشد (%s).' },
+		mirror_nofeeds: { en: 'No OpenWrt feed file was found on this router.', fa: 'فایل فید OpenWrt روی این روتر پیدا نشد.' },
+		mirror_backup: { en: 'The original list is kept as %s.', fa: 'لیست اصلی در %s نگه داشته شده است.' },
+		update_now: { en: 'Update lists now', fa: 'الان لیست‌ها را به‌روز کن' }
 	},
 
 	groups: {

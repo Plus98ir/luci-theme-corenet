@@ -6,3 +6,4 @@
 - LuCI Software upload runs plain `apk add` -> users add corenet.pem once in System > Administration > Repo Public Keys.
 - LUCI_MINIFY_CSS:=0 - csstidy merged the two Vazirmatn @font-face rules and dropped the regular weight.
 - keep_files: false wipes gh-pages each release - a web page must be added to the workflow pages dir.
+- From v1.2.0 CI has 3 jobs: build (apk, 25.12 SDK, signs + feed), ipk (latest 24.10 SDK, unsigned ipk), release (needs both; apk + ipk + corenet.pem).

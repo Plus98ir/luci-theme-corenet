@@ -1,6 +1,6 @@
 <h1 align="center">CoreNet — LuCI theme for OpenWrt</h1>
 
-<p align="center"><a href="https://hits.sh/github.com/Plus98ir/luci-theme-corenet/"><img src="https://hits.sh/github.com/Plus98ir/luci-theme-corenet.svg?style=for-the-badge&label=views&color=f38020" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a> <a href="https://github.com/Plus98ir/luci-theme-corenet/releases/latest"><img src="https://img.shields.io/github/v/release/Plus98ir/luci-theme-corenet?style=for-the-badge&label=release&color=8b7cf6" alt="Latest release"></a> <a href="https://openwrt.org/"><img src="https://img.shields.io/badge/OpenWrt-25.12%2B%20(apk)-00b5e2?style=for-the-badge" alt="OpenWrt 25.12+"></a></p>
+<p align="center"><a href="https://hits.sh/github.com/Plus98ir/luci-theme-corenet/"><img src="https://hits.sh/github.com/Plus98ir/luci-theme-corenet.svg?style=for-the-badge&label=views&color=f38020" alt="Views"></a> <a href="https://corenetbase.com/#support"><img src="https://img.shields.io/badge/support-buy%20me%20a%20coffee-e11d2a?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Support"></a> <a href="https://github.com/Plus98ir/luci-theme-corenet/releases/latest"><img src="https://img.shields.io/github/v/release/Plus98ir/luci-theme-corenet?style=for-the-badge&label=release&color=8b7cf6" alt="Latest release"></a> <a href="https://openwrt.org/"><img src="https://img.shields.io/badge/OpenWrt-25.12%2B%20apk%20%C2%B7%2024.10%20ipk-00b5e2?style=for-the-badge" alt="OpenWrt 25.12+ apk, 24.10 ipk"></a></p>
 
 <div align="center">
 
@@ -35,6 +35,7 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 - 🔎 **جستجوی منو:** `Ctrl+K` یا `/` را بزنید و فارسی یا انگلیسی تایپ کنید (`رمز`، `پسوال`، `wifi`، `backup`…). با کلیدهای جهت و Enter مستقیم به صفحه بروید.
 - 📊 **داشبورد زنده در صفحه‌ی نمای کلی:** اینترنت و IP عمومی، مدت روشن بودن و بار پردازنده، حافظه‌ی رم، فضای ذخیره‌سازی (با هشدار بالای ۸۰٪)، دستگاه‌های متصل، رادیوهای وای‌فای با کانال و قدرت و تعداد کلاینت، وضعیت پروکسی (PassWall، PassWall 2، OpenClash، HomeProxy، Nikki) و تعداد آپدیت‌های پکیج.
 - ⬆️ **آپگرید همه:** دکمه‌ای کنار «Update lists…» در صفحه‌ی نرم‌افزارها. اول لیست پکیج‌ها را نشان می‌دهد، ماژول‌های کرنل را رد می‌کند، `apk upgrade` را روی خود روتر در پس‌زمینه اجرا می‌کند و گزارش زنده می‌دهد؛ اگر پنل وسط کار ری‌استارت شود هم آپگرید ادامه پیدا می‌کند.
+- 🌍 **تعویض سرور پکیج:** اگر «Update lists…» جواب نگیرد (سرور downloads.openwrt.org فیلتر یا کند باشد)، CoreNet میرورهای رسمی را از روی خود روتر تست می‌کند و با یک کلیک سوئیچ می‌کند؛ با دکمه‌ی **سرور پکیج** هم هر وقت خواستید در دسترس است. لیست اصلی نگه داشته می‌شود.
 - 💡 **راهنما در هر صفحه:** یک کارت کوتاه توضیح می‌دهد صفحه چه کاری می‌کند و برای تنظیمات حساس (WAN، فایروال، فلش و…) هشدار می‌دهد.
 - 🌐 **فارسی / انگلیسی:** با یک کلیک منو، راهنما و داشبورد عوض می‌شوند. در حالت فارسی چیدمان راست‌به‌چپ می‌شود و عددها فارسی‌اند. فونت وزیرمتن داخل تم است و بدون اینترنت هم کار می‌کند.
 - 🌗 **تیره · روشن · خودکار**، 📱 **مناسب موبایل** با منوی کشویی و نوار ثابت Save & Apply، 🔐 **صفحه‌ی ورود اختصاصی**.
@@ -57,7 +58,7 @@ QrpFaEhmFk9456QWGmnq9HSk6ECbrauI9sN+2+KPvVDnyKDP75yLtu2lNA==
 
 <div dir="rtl">
 
-۲. فایل `.apk` را از [Releases](https://github.com/Plus98ir/luci-theme-corenet/releases/latest) دانلود کنید و از **System › Software › Upload Package…** نصب کنید.<br>
+۲. فایل `.apk` را از [Releases](https://github.com/Plus98ir/luci-theme-corenet/releases/latest) دانلود کنید و از **System › Software › Upload Package…** نصب کنید. روی **OpenWrt 24.10** به‌جای آن فایل `.ipk` را بگیرید (کلید لازم نیست، مرحله‌ی ۱ را رد کنید).<br>
 ۳. در **System › System › Language and Style** تم **CoreNet** را انتخاب کنید و صفحه را با `Ctrl+F5` دوباره باز کنید.
 
 **آپدیت خودکار در صفحه‌ی نرم‌افزارها:** این خط را به فایل `/etc/apk/repositories.d/customfeeds.list` اضافه کنید تا نسخه‌های جدید بعد از «Update lists…» در تب Updates بیایند:
@@ -91,7 +92,7 @@ apk update && apk add luci-theme-corenet
 
 ### نیازمندی‌ها
 
-OpenWrt نسخه‌ی **۲۵.۱۲ یا جدیدتر** (مدیر پکیج apk). پکیج به معماری وابسته نیست و روی همه‌ی روترها نصب می‌شود.
+OpenWrt نسخه‌ی **۲۵.۱۲ یا جدیدتر** (فایل `.apk`) یا **۲۴.۱۰** (فایل `.ipk`، مدیر پکیج opkg). پکیج به معماری وابسته نیست و روی همه‌ی روترها نصب می‌شود.
 
 ### مجوز
 

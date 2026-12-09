@@ -3,6 +3,7 @@
 Goal: a modern, bilingual (FA/EN) LuCI theme for OpenWrt 25.12+ in the corenetbase.com look.
 
 Features
+- Package server switch (mirrors) when downloads.openwrt.org does not answer.
 - Dark / light / auto theme; FA/EN switch with RTL chrome (Vazirmatn).
 - Accordion sidebar grouped by category + favorites (pin with the star); only one group open at a time.
 - Ctrl+K / "/" menu search (EN + FA titles, keywords).
@@ -13,3 +14,4 @@ Features
 
 Versions
 - v1.0.0 (2026-11-12) first release; v1.1.0 (2026-11-12) upgrade all + accordion.
+- v1.2.0 (2026-12-10) Iconoir icons, black dark mode, single-open accordion incl. favorites, Port status cards, package mirror switch, Dismiss fix, .ipk for 24.10.

@@ -1,9 +1,9 @@
 {
 	"luci-theme-corenet": {
-		"description": "Grant access to the CoreNet theme dashboard and upgrade-all",
+		"description": "Grant access to the CoreNet theme dashboard, upgrade-all and the package mirror switch",
 		"read": {
 			"ubus": {
-				"luci.corenet": [ "upgrades", "upgrade_status" ],
+				"luci.corenet": [ "upgrades", "upgrade_status", "mirror_list" ],
 				"luci": [ "getInitList", "getProcessList" ],
 				"luci-rpc": [ "getDHCPLeases", "getWirelessDevices" ],
 				"network.interface": [ "dump" ],
@@ -13,7 +13,7 @@
 		},
 		"write": {
 			"ubus": {
-				"luci.corenet": [ "upgrade_start" ]
+				"luci.corenet": [ "upgrade_start", "mirror_set" ]
 			}
 		}
 	}

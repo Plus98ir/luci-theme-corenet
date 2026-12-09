@@ -47,19 +47,20 @@
 }
 
 :root[data-darkmode="true"] {
-	--cn-bg: #05070d;
-	--cn-bg2: #090d17;
-	--cn-surface: #0c111c;
-	--cn-surface2: #111827;
-	--cn-surface3: #172034;
-	--cn-line: rgba(255, 255, 255, .07);
-	--cn-line2: rgba(255, 255, 255, .13);
-	--cn-fg: #eef3fb;
-	--cn-mut: #9aa8c0;
-	--cn-dim: #5e6c85;
+	/* dark = pure black and neutral grays (no navy tint) - Sadeq 2026-12-10 */
+	--cn-bg: #000000;
+	--cn-bg2: #070707;
+	--cn-surface: #0d0d0d;
+	--cn-surface2: #151515;
+	--cn-surface3: #1f1f1f;
+	--cn-line: rgba(255, 255, 255, .08);
+	--cn-line2: rgba(255, 255, 255, .14);
+	--cn-fg: #f2f2f2;
+	--cn-mut: #a3a3a3;
+	--cn-dim: #6b6b6b;
 	--cn-pri: #5b8cff;
 	--cn-pri2: #8b6cff;
-	--cn-pri-soft: rgba(91, 140, 255, .13);
+	--cn-pri-soft: rgba(255, 255, 255, .08);
 	--cn-a1: #ff3b3b;
 	--cn-a2: #ff4d6d;
 	--cn-a3: #ff8a3d;
@@ -68,11 +69,11 @@
 	--cn-ok: #22c55e;
 	--cn-warn: #f59e0b;
 	--cn-err: #f43f5e;
-	--cn-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -22px rgba(0, 0, 0, .9);
-	--cn-shadow-h: 0 1px 2px rgba(0, 0, 0, .4), 0 30px 60px -28px rgba(91, 140, 255, .35);
-	--cn-glow1: rgba(255, 77, 109, .10);
-	--cn-glow2: rgba(91, 140, 255, .08);
-	--cn-glass: rgba(9, 13, 23, .72);
+	--cn-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 18px 40px -22px rgba(0, 0, 0, .95);
+	--cn-shadow-h: 0 1px 2px rgba(0, 0, 0, .5), 0 30px 60px -28px rgba(255, 255, 255, .10);
+	--cn-glow1: rgba(255, 77, 109, .05);
+	--cn-glow2: transparent;
+	--cn-glass: rgba(10, 10, 10, .75);
 }
 
 /* map onto the bootstrap widget variables */
@@ -664,6 +665,18 @@ pre { background: var(--cn-surface2); border: 1px solid var(--cn-line); border-r
 .cn-upg-list li b { font-weight: 600; color: var(--cn-fg); }
 .cn-upg-list li span { color: var(--cn-dim); font-family: var(--cn-mono); font-size: 11.5px; white-space: nowrap; }
 .cn-upg-note { color: var(--cn-dim); font-size: 12.5px; }
+.cn-mir-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.cn-mir { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--cn-line); border-radius: 10px; background: var(--cn-surface2); cursor: pointer; }
+.cn-mir:has(input:checked) { border-color: var(--cn-pri); background: var(--cn-pri-soft); }
+.cn-mir input { margin: 0; flex: 0 0 auto; }
+.cn-mir-t { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: start; }
+.cn-mir-t b { font-weight: 600; color: var(--cn-fg); font-size: 13px; }
+.cn-mir-t small { color: var(--cn-dim); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-mir-cur { font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--cn-surface3); color: var(--cn-mut); }
+.cn-mir-s { font-size: 12px; white-space: nowrap; }
+.cn-mir.ok .cn-mir-s { color: var(--cn-ok); }
+.cn-mir.bad .cn-mir-s { color: var(--cn-err); }
+.cn-mir.bad { opacity: .7; }
 .cn-upg-warn, .cn-upg-info { padding: 9px 12px; border-radius: 10px; font-size: 13px; margin: 8px 0; }
 .cn-upg-warn { background: color-mix(in srgb, var(--cn-warn) 12%, transparent); border: 1px solid color-mix(in srgb, var(--cn-warn) 35%, transparent); }
 .cn-upg-info { background: var(--cn-pri-soft); border: 1px solid color-mix(in srgb, var(--cn-pri) 28%, transparent); }

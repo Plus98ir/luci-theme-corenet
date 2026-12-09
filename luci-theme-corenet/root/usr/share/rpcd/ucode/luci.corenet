@@ -1,17 +1,60 @@
 #!/usr/bin/ucode
 
-// CoreNet theme - rpcd helper: list of upgradable packages for the dashboard.
+// CoreNet theme - rpcd helper: upgradable packages, upgrade all, package mirror switch.
 // Copyright 2026 PluS98 - https://corenetbase.com - Apache-2.0
 
 'use strict';
 
-import { popen, stat, readfile, writefile, access } from 'fs';
+import { popen, stat, readfile, writefile, access, glob, unlink } from 'fs';
 
 const CACHE = '/tmp/corenet-upgrades.json';
 const MAX_AGE = 1800;
 const UPG_SH = '/tmp/corenet-upgrade.sh';
 const UPG_LOG = '/tmp/corenet-upgrade.log';
 const UPG_PID = '/tmp/corenet-upgrade.pid';
+
+/* OpenWrt package servers: the official one and mirrors with the same tree
+   (releases/<ver>/targets/... incl. kmods). Only these can be chosen. */
+const MIRRORS = [
+	{ id: 'official', name: 'downloads.openwrt.org', url: 'https://downloads.openwrt.org' },
+	{ id: 'rwth', name: 'RWTH Aachen (DE)', url: 'https://ftp.halifax.rwth-aachen.de/openwrt' },
+	{ id: 'tencent', name: 'Tencent Cloud', url: 'https://mirrors.cloud.tencent.com/openwrt' },
+	{ id: 'tuna', name: 'Tsinghua TUNA', url: 'https://mirrors.tuna.tsinghua.edu.cn/openwrt' },
+	{ id: 'ustc', name: 'USTC', url: 'https://mirrors.ustc.edu.cn/openwrt' },
+	{ id: 'bfsu', name: 'BFSU', url: 'https://mirrors.bfsu.edu.cn/openwrt' }
+];
+const FEEDS = [ '/etc/apk/repositories.d/distfeeds.list', '/etc/opkg/distfeeds.conf' ];
+const FEED_RE = /(https?:\/\/[^ \t\n]+?)\/((releases|snapshots)\/[A-Za-z0-9._\/+~-]+)/;
+
+function feeds() {
+	for (let f in FEEDS) {
+		const txt = readfile(f);
+		if (txt == null)
+			continue;
+		const m = match(txt, FEED_RE);
+		if (!m)
+			return { file: f, txt, base: null, path: null };
+		let path = m[2];
+		if (!match(path, /\.(adb|gz)$/))
+			path += '/Packages.gz';
+		return { file: f, txt, base: m[1], path };
+	}
+	return null;
+}
+
+function q(s) { return "'" + replace(s, "'", "'\\''") + "'"; }
+
+/* stop a hung "apk update" / "opkg update" so the package database is unlocked */
+function kill_hung_update() {
+	for (let d in glob('/proc/[0-9]*')) {
+		const c = readfile(d + '/cmdline');
+		if (!c)
+			continue;
+		const a = filter(split(c, chr(0)), (x) => length(x));
+		if (length(a) == 2 && a[1] == 'update' && match(a[0], /(^|\/)(apk|opkg)$/))
+			system('kill ' + substr(d, 6) + ' 2>/dev/null');
+	}
+}
 
 function upg_running() {
 	const pid = trim(readfile(UPG_PID) ?? '');
@@ -129,6 +172,75 @@ const methods = {
 			writefile(UPG_LOG, '');
 			system('setsid sh ' + UPG_SH + ' >' + UPG_LOG + ' 2>&1 </dev/null &');
 			return { started: true, count: length(names) };
+		}
+	},
+
+	// Test the official server and the mirrors in parallel (about 7 s at most).
+	mirror_list: {
+		call: function() {
+			const fd = feeds();
+			if (!fd || !fd.path)
+				return { error: 'nofeeds' };
+
+			const curl = access('/usr/bin/curl', 'x');
+			const list = [];
+			let sh = '';
+			for (let i = 0; i < length(MIRRORS); i++) {
+				const url = MIRRORS[i].url + '/' + fd.path;
+				const out = '/tmp/corenet-mt.' + i;
+				if (curl)
+					sh += sprintf('(curl -s -o /dev/null -m 6 -w "%%{http_code} %%{time_total} %%{content_type}" %s >%s 2>/dev/null) & ', q(url), out);
+				else
+					sh += sprintf('(uclient-fetch -q -T 6 -O /dev/null %s >/dev/null 2>&1 && echo "200 0 -" >%s) & ', q(url), out);
+			}
+			system(sh + 'wait');
+
+			for (let i = 0; i < length(MIRRORS); i++) {
+				const out = '/tmp/corenet-mt.' + i;
+				const r = split(trim(readfile(out) ?? ''), ' ');
+				unlink(out);
+				const ok = r[0] == '200' && !match(r[2] ?? '', /html/);
+				push(list, {
+					id: MIRRORS[i].id, name: MIRRORS[i].name, url: MIRRORS[i].url,
+					ok, ms: (ok && curl) ? int(+r[1] * 1000) : null,
+					current: fd.base == MIRRORS[i].url
+				});
+			}
+
+			return {
+				file: fd.file, base: fd.base, mirrors: list,
+				backup: stat(fd.file + '.corenet-orig') != null
+			};
+		}
+	},
+
+	// Point the OpenWrt feeds at another server (one from MIRRORS only).
+	// The first switch keeps the original file as <file>.corenet-orig.
+	mirror_set: {
+		args: { id: '' },
+		call: function(req) {
+			let mir = null;
+			for (let m in MIRRORS)
+				if (m.id == req.args.id)
+					mir = m;
+			if (!mir)
+				return { error: 'invalid' };
+
+			const fd = feeds();
+			if (!fd || !fd.base)
+				return { error: 'nofeeds' };
+
+			if (fd.base != mir.url) {
+				if (!stat(fd.file + '.corenet-orig'))
+					writefile(fd.file + '.corenet-orig', fd.txt);
+				const lines = map(split(fd.txt, '\n'), (l) => replace(l, fd.base + '/', mir.url + '/'));
+				if (!writefile(fd.file, join('\n', lines)))
+					return { error: 'write' };
+			}
+
+			kill_hung_update();
+			unlink(CACHE);
+			return { ok: true, base: mir.url, file: fd.file };
 		}
 	},
 
