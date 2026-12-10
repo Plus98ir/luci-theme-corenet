@@ -7,3 +7,5 @@
 - LUCI_MINIFY_CSS:=0 - csstidy merged the two Vazirmatn @font-face rules and dropped the regular weight.
 - keep_files: false wipes gh-pages each release - a web page must be added to the workflow pages dir.
 - From v1.2.0 CI has 3 jobs: build (apk, 25.12 SDK, signs + feed), ipk (latest 24.10 SDK, unsigned ipk), release (needs both; apk + ipk + corenet.pem).
+- Feeds on gh-pages are published only by the release job (tags): pages-apk (apk + packages.adb + corenet.pem + .nojekyll) and pages-ipk (ipk + Packages(.gz) + Packages.sig + corenet-opkg.pub). ipkg-make-index.sh needs MKHASH=<sdk>/staging_dir/host/bin/mkhash.
+- workflow_dispatch on main = test build (no release, no feed publish).

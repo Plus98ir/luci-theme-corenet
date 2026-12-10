@@ -27,6 +27,20 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 **CoreNet is a modern, bilingual (English / Persian) theme for the OpenWrt web interface (LuCI).** It replaces the top menu with a grouped sidebar, adds a live dashboard, a menu search, a help card on every page and an **Upgrade all** button — and it is only ~150 KB.
 
+### What's new
+
+**v1.3.0** (2026-12-10)
+- 🌍 **Package server switch** — if *Update lists…* gets no answer (downloads.openwrt.org is blocked or slow in many places), CoreNet tests the official OpenWrt mirrors from the router and offers to switch with one click. Also any time with the **Package server** button on System › Software. A stuck update is stopped automatically.
+- 🔁 **The mirror survives firmware upgrades** — a new firmware resets the feed list to the official server; CoreNet puts your mirror back on the first boot (`/etc/corenet/` is kept and `/etc/rc.local` re-applies it).
+- 📦 **OpenWrt 24.10 support** — a `.ipk` build and a signed opkg feed, so 24.10 users get updates in System › Software too.
+
+**v1.2.0** (2026-12-10)
+- 🖤 **Black dark mode** — pure black and neutral grays instead of navy.
+- ✏️ **Iconoir icons** everywhere, including LuCI's own status pictures (ports, interfaces, Wi-Fi signal).
+- 🔌 **Port status** as compact, readable cards.
+- 🧭 **One open menu group at a time** — Favorites take part too; the group of the current page opens by default.
+- 🐞 Fixes: the Language / Theme / Log out buttons stay on one row (desktop + phone), the **Dismiss** button on notifications works again.
+
 ### Screenshots
 
 | Dashboard (dark) | Dashboard in Persian (RTL) |
@@ -34,8 +48,8 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 | ![Dashboard](docs/img/dashboard-en.png) | ![Dashboard FA](docs/img/dashboard-fa.png) |
 | **Menu search (Ctrl+K)** | **Light theme + Upgrade all** |
 | ![Search](docs/img/search.png) | ![Light](docs/img/light-software.png) |
-| **Upgrade all, live log** | **Login page** |
-| ![Upgrade all](docs/img/upgrade-all.png) | ![Login](docs/img/login.png) |
+| **Package server (mirror switch)** | **Login page** |
+| ![Package server](docs/img/mirror-fa.png) | ![Login](docs/img/login.png) |
 
 | Mobile | Mobile menu | Help card |
 |---|---|---|
@@ -78,11 +92,27 @@ https://corenetbase.com/luci-theme-corenet/apk/packages.adb
 ```
 New versions then show up in the *Updates* tab after *Update lists…*.
 
+**Updates on OpenWrt 24.10 (opkg)** — paste this key once in **System › Administration › Repo Public Keys**:
+```
+untrusted comment: CoreNet opkg feed key
+RWQTjd/GSrhfyNPEfnD9ixBDZUAsrAzQVdB0AIdxKXO+HsR3HBTT2Hxm
+```
+and add this line to `/etc/opkg/customfeeds.conf` (System › Software › Configure opkg…):
+```
+src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk
+```
+
 **From SSH**
 ```sh
 curl -sL -o /etc/apk/keys/corenet.pem https://github.com/Plus98ir/luci-theme-corenet/releases/latest/download/corenet.pem
 echo https://corenetbase.com/luci-theme-corenet/apk/packages.adb >> /etc/apk/repositories.d/customfeeds.list
 apk update && apk add luci-theme-corenet
+
+# OpenWrt 24.10 (opkg)
+curl -sL -o /tmp/corenet-opkg.pub https://github.com/Plus98ir/luci-theme-corenet/releases/latest/download/corenet-opkg.pub
+opkg-key add /tmp/corenet-opkg.pub
+echo 'src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk' >> /etc/opkg/customfeeds.conf
+opkg update && opkg install luci-theme-corenet
 ```
 
 ### Settings
@@ -93,6 +123,7 @@ apk update && apk add luci-theme-corenet
 | Default theme | `uci set luci.corenet.theme=dark` (`dark` / `light` / `auto`). |
 | Your own notes on pages | Create `/www/luci-static/corenet/custom.js`:<br>`window.CN_NOTES = { 'admin/network/wireless': { en: 'Keep 2.4 GHz at 20 dBm', fa: '...' } };` |
 | Default favorites | In the same file: `window.CN_PINS = [ 'admin/status/overview', 'admin/network/wireless' ];` |
+| Package mirror | System › Software › **Package server**. The choice is stored in `/etc/corenet/mirror`; the original feed list is kept as `distfeeds.list.corenet-orig`. Pick *downloads.openwrt.org* to go back. |
 | Run something after *Upgrade all* | Make `/etc/corenet/post-upgrade` executable — it runs after a successful upgrade. |
 
 ### Requirements
@@ -101,7 +132,7 @@ OpenWrt **25.12 or newer** (`.apk`) or **24.10** (`.ipk`, opkg). The package is 
 
 ### Build from source
 
-The package follows the LuCI feed layout (`luci-theme-corenet/Makefile`). Copy it into `package/` of an OpenWrt SDK with the `luci` feed installed and run `make package/luci-theme-corenet/compile`. The GitHub workflow in `.github/workflows/build.yml` does exactly this, signs the package and publishes the feed.
+The package follows the LuCI feed layout (`luci-theme-corenet/Makefile`). Copy it into `package/` of an OpenWrt SDK with the `luci` feed installed and run `make package/luci-theme-corenet/compile`. The GitHub workflow in `.github/workflows/build.yml` does exactly this for OpenWrt 25.12 (apk) and 24.10 (ipk), signs the packages and publishes both feeds.
 
 ### License
 

@@ -29,6 +29,20 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 **CoreNet یک تم مدرن و دوزبانه (فارسی / انگلیسی) برای پنل وب OpenWrt (یعنی LuCI) است.** منوی بالای صفحه را با یک منوی کناری گروه‌بندی‌شده عوض می‌کند و داشبورد زنده، جستجوی منو، کارت راهنما برای هر صفحه و دکمه‌ی **آپگرید همه** اضافه می‌کند. کل تم حدود ۱۵۰ کیلوبایت است.
 
+### تازه‌ها
+
+**نسخه‌ی ۱.۳.۰** (۱۹ آذر ۱۴۰۵)
+- 🌍 **تعویض سرور پکیج:** اگر «Update lists…» جواب نگیرد (سرور downloads.openwrt.org در خیلی از جاها فیلتر یا کند است)، CoreNet میرورهای رسمی OpenWrt را از روی خود روتر تست می‌کند و با یک کلیک سوئیچ می‌کند. با دکمه‌ی **سرور پکیج** در صفحه‌ی System › Software هم هر وقت خواستید در دسترس است. آپدیتی که گیر کرده باشد خودکار متوقف می‌شود.
+- 🔁 **میرور بعد از آپگرید فریم‌ور هم می‌ماند:** فریم‌ور جدید لیست فیدها را به سرور رسمی برمی‌گرداند؛ CoreNet در اولین بوت دوباره میرور شما را می‌گذارد (پوشه‌ی `/etc/corenet/` نگه داشته می‌شود و `/etc/rc.local` آن را اعمال می‌کند).
+- 📦 **پشتیبانی از OpenWrt 24.10:** فایل `.ipk` و یک فید opkg امضاشده، تا کاربران 24.10 هم آپدیت را از داخل پنل بگیرند.
+
+**نسخه‌ی ۱.۲.۰** (۱۹ آذر ۱۴۰۵)
+- 🖤 **حالت تاریک مشکی:** مشکی و خاکستری خالص به‌جای سرمه‌ای.
+- ✏️ **آیکون‌های Iconoir** در همه‌جا، حتی تصویرهای خود LuCI (پورت‌ها، اینترفیس‌ها، قدرت سیگنال وای‌فای).
+- 🔌 **وضعیت پورت‌ها** به شکل کارت‌های جمع‌وجور و خوانا.
+- 🧭 **همیشه فقط یک گروه منو باز است:** منتخب‌ها هم جزو آن‌اند؛ به‌طور پیش‌فرض گروه صفحه‌ی فعلی باز می‌شود.
+- 🐞 **رفع باگ:** دکمه‌های زبان / پوسته / خروج در گوشی و PC در یک ردیف می‌مانند و دکمه‌ی **Dismiss** پیام‌ها دوباره کار می‌کند.
+
 ### امکانات
 
 - 🧭 **منوی کناری گروه‌بندی‌شده:** هر صفحه آیکون دارد. گروه‌ها آکاردئونی‌اند؛ با باز کردن یکی بقیه بسته می‌شوند. هر صفحه‌ای را با ستاره‌ی ☆ کنارش به «منتخب‌ها» اضافه کنید.
@@ -71,6 +85,27 @@ https://corenetbase.com/luci-theme-corenet/apk/packages.adb
 
 <div dir="rtl">
 
+**آپدیت روی OpenWrt 24.10 (opkg):** این کلید را یک بار در **System › Administration › Repo Public Keys** بگذارید:
+
+</div>
+
+```
+untrusted comment: CoreNet opkg feed key
+RWQTjd/GSrhfyNPEfnD9ixBDZUAsrAzQVdB0AIdxKXO+HsR3HBTT2Hxm
+```
+
+<div dir="rtl">
+
+و این خط را به `/etc/opkg/customfeeds.conf` اضافه کنید (System › Software › Configure opkg…):
+
+</div>
+
+```
+src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk
+```
+
+<div dir="rtl">
+
 **از SSH:**
 
 </div>
@@ -79,6 +114,12 @@ https://corenetbase.com/luci-theme-corenet/apk/packages.adb
 curl -sL -o /etc/apk/keys/corenet.pem https://github.com/Plus98ir/luci-theme-corenet/releases/latest/download/corenet.pem
 echo https://corenetbase.com/luci-theme-corenet/apk/packages.adb >> /etc/apk/repositories.d/customfeeds.list
 apk update && apk add luci-theme-corenet
+
+# OpenWrt 24.10 (opkg)
+curl -sL -o /tmp/corenet-opkg.pub https://github.com/Plus98ir/luci-theme-corenet/releases/latest/download/corenet-opkg.pub
+opkg-key add /tmp/corenet-opkg.pub
+echo 'src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk' >> /etc/opkg/customfeeds.conf
+opkg update && opkg install luci-theme-corenet
 ```
 
 <div dir="rtl">
@@ -88,6 +129,7 @@ apk update && apk add luci-theme-corenet
 - **زبان پیش‌فرض:** `uci set luci.corenet.lang=fa` (مقدارها: `auto`، `fa`، `en`) و بعد `uci commit luci`. هر مرورگر می‌تواند با دکمه‌ی زبان آن را عوض کند.
 - **تم پیش‌فرض:** `uci set luci.corenet.theme=dark` (مقدارها: `dark`، `light`، `auto`).
 - **یادداشت‌های خودتان روی صفحه‌ها:** فایل `/www/luci-static/corenet/custom.js` را بسازید و `window.CN_NOTES` را با مسیر صفحه و متن فارسی و انگلیسی پر کنید (نمونه در بخش انگلیسی). منتخب‌های پیش‌فرض هم با `window.CN_PINS` در همین فایل تعیین می‌شوند.
+- **میرور پکیج:** System › Software › **سرور پکیج**. انتخاب در `/etc/corenet/mirror` ذخیره می‌شود و لیست اصلی با نام `distfeeds.list.corenet-orig` نگه داشته می‌شود. برای برگشت، *downloads.openwrt.org* را انتخاب کنید.
 - **اجرای یک دستور بعد از «آپگرید همه»:** فایل اجرایی `/etc/corenet/post-upgrade` بسازید؛ بعد از هر آپگرید موفق اجرا می‌شود.
 
 ### نیازمندی‌ها

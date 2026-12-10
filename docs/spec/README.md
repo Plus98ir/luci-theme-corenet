@@ -15,3 +15,4 @@ Features
 Versions
 - v1.0.0 (2026-11-12) first release; v1.1.0 (2026-11-12) upgrade all + accordion.
 - v1.2.0 (2026-12-10) Iconoir icons, black dark mode, single-open accordion incl. favorites, Port status cards, package mirror switch, Dismiss fix, .ipk for 24.10.
+- v1.3.0 (2026-12-10) mirror choice survives firmware upgrades, signed opkg feed for 24.10.

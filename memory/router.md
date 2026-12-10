@@ -11,3 +11,4 @@
 - 2026-12-10: router now uses the RWTH mirror (switched with the theme; original /etc/apk/repositories.d/distfeeds.list.corenet-orig).
 - 2026-12-10 storage check: overlay 33.0M/51.1M (15.5M free). Theme ~356 KB; only extra from our work = distfeeds.list.corenet-orig (834 B). Big items are PassWall's (xray 30 MB, geoip/geosite 24 MB) and /etc/thirdparty/apk cache (~3.9 MB: geoview, passwall2, aurora, corenet 1.1.0, tcping) used by /etc/thirdparty/reinstall.sh after sysupgrade.
 - Risk: reinstall.sh runs `apk update` on distfeeds.list, which a sysupgrade resets to downloads.openwrt.org (blocked) -> post-sysupgrade reinstall may fail. Offered Sadeq a mirror fallback in reinstall.sh (not done yet).
+- 2026-12-10 evening: Aurora removed; reinstall.sh runs /etc/corenet/apply-mirror.sh first; rc.local has the CoreNet apply-mirror line at the top; /etc/corenet/mirror = RWTH.
