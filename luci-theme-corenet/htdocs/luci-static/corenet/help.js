@@ -77,6 +77,7 @@ window.CN_HELP = {
 		mirror_fail: { en: 'Could not change the package server (%s).', fa: 'تغییر سرور پکیج انجام نشد (%s).' },
 		mirror_nofeeds: { en: 'No OpenWrt feed file was found on this router.', fa: 'فایل فید OpenWrt روی این روتر پیدا نشد.' },
 		mirror_backup: { en: 'The original list is kept as %s.', fa: 'لیست اصلی در %s نگه داشته شده است.' },
+		mirror_kept: { en: 'The choice is kept after firmware upgrades too.', fa: 'این انتخاب بعد از آپگرید فریم‌ور هم حفظ می‌شود.' },
 		update_now: { en: 'Update lists now', fa: 'الان لیست‌ها را به‌روز کن' }
 	},
 

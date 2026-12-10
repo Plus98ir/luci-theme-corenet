@@ -62,14 +62,11 @@ jobs:
           touch ../pages/.nojekyll
           ls -la ../pages/apk
 
-      - name: Publish apk feed
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: peaceiris/actions-gh-pages@v4
+      - uses: actions/upload-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./pages
-          publish_branch: gh-pages
-          keep_files: false
+          name: pages-apk
+          path: pages
+          include-hidden-files: true
 
       - uses: actions/upload-artifact@v4
         with:
@@ -108,10 +105,38 @@ jobs:
           ls -la ../out
           test -n "$(ls ../out/*.ipk)"
 
+      - name: Signed opkg feed
+        env:
+          OPKG_SIGN_KEY: ${{ secrets.OPKG_SIGN_KEY }}
+        run: |
+          # opkg feed for GitHub Pages: src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk
+          export PATH="$GITHUB_WORKSPACE/sdk/staging_dir/host/bin:$PATH"
+          mkdir -p pages/ipk
+          cp out/*.ipk pages/ipk/
+          cd pages/ipk
+          "$GITHUB_WORKSPACE/sdk/scripts/ipkg-make-index.sh" . > Packages
+          gzip -9nk Packages
+          umask 077
+          printf '%s\n' "$OPKG_SIGN_KEY" > /tmp/opkg.key
+          usign -S -m Packages -s /tmp/opkg.key -x Packages.sig
+          rm -f /tmp/opkg.key
+          usign -V -m Packages -p "$GITHUB_WORKSPACE/corenet-opkg.pub"
+          cp "$GITHUB_WORKSPACE/corenet-opkg.pub" .
+          cp "$GITHUB_WORKSPACE/corenet-opkg.pub" ../../out/
+          cat Packages
+          ls -la
+
       - uses: actions/upload-artifact@v4
         with:
           name: luci-theme-corenet-ipk
-          path: out/*.ipk
+          path: |
+            out/*.ipk
+            out/corenet-opkg.pub
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-ipk
+          path: pages
 
   release:
     if: startsWith(github.ref, 'refs/tags/')
@@ -120,8 +145,23 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: luci-theme-corenet*
           path: out
           merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pages-*
+          path: pages
+          merge-multiple: true
+
+      - name: Publish apk + opkg feeds
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./pages
+          publish_branch: gh-pages
+          keep_files: false
 
       - name: File names
         run: |
@@ -137,10 +177,20 @@ jobs:
             out/*.apk
             out/*.ipk
             out/corenet.pem
+            out/corenet-opkg.pub
           body: |
             CoreNet LuCI theme - all architectures.
             - OpenWrt **25.12+** (apk): `${{ env.APK }}`
             - OpenWrt **24.10** (opkg): `${{ env.IPK }}` - upload it in System › Software › Upload Package… (no key needed)
+
+            **Updates on OpenWrt 24.10 (opkg)**: paste `corenet-opkg.pub` (below) in System › Administration › Repo Public Keys, then add this line to `/etc/opkg/customfeeds.conf`:
+            ```
+            src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk
+            ```
+            ```
+            untrusted comment: CoreNet opkg feed key
+            RWQTjd/GSrhfyNPEfnD9ixBDZUAsrAzQVdB0AIdxKXO+HsR3HBTT2Hxm
+            ```
 
             **Install from LuCI**
             1. System › Administration › Repo Public Keys: paste the key below - one time only.

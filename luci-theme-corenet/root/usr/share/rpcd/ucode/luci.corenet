@@ -42,6 +42,28 @@ function feeds() {
 	return null;
 }
 
+const MIRROR_FILE = '/etc/corenet/mirror';
+const APPLY = '/etc/corenet/apply-mirror.sh';
+const RC = '/etc/rc.local';
+const RC_LINE = '[ -x ' + APPLY + ' ] && ' + APPLY + '  # CoreNet: keep the package mirror after firmware upgrades';
+
+/* run apply-mirror.sh from rc.local (before other commands) while a mirror is chosen */
+function rc_hook(on) {
+	const txt = readfile(RC);
+	if (txt == null)
+		return;
+	let lines = filter(split(txt, '\n'), (l) => index(l, APPLY) < 0);
+	if (on) {
+		let i = 0;
+		while (i < length(lines) && (!length(trim(lines[i])) || substr(trim(lines[i]), 0, 1) == '#'))
+			i++;
+		splice(lines, i, 0, RC_LINE, '');
+	}
+	const out = join('\n', lines);
+	if (out != txt)
+		writefile(RC, out);
+}
+
 function q(s) { return "'" + replace(s, "'", "'\\''") + "'"; }
 
 /* stop a hung "apk update" / "opkg update" so the package database is unlocked */
@@ -209,7 +231,8 @@ const methods = {
 
 			return {
 				file: fd.file, base: fd.base, mirrors: list,
-				backup: stat(fd.file + '.corenet-orig') != null
+				backup: stat(fd.file + '.corenet-orig') != null,
+				kept: stat(MIRROR_FILE) != null
 			};
 		}
 	},
@@ -236,6 +259,17 @@ const methods = {
 				const lines = map(split(fd.txt, '\n'), (l) => replace(l, fd.base + '/', mir.url + '/'));
 				if (!writefile(fd.file, join('\n', lines)))
 					return { error: 'write' };
+			}
+
+			/* remember the choice for the next firmware (see apply-mirror.sh) */
+			if (mir.id == 'official') {
+				unlink(MIRROR_FILE);
+				rc_hook(false);
+			}
+			else {
+				system('mkdir -p /etc/corenet');
+				writefile(MIRROR_FILE, mir.url + '\n');
+				rc_hook(access(APPLY, 'x'));
 			}
 
 			kill_hung_update();

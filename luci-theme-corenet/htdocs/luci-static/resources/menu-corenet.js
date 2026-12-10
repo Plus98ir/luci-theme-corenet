@@ -1041,7 +1041,7 @@ return baseclass.extend({
 								}
 								const m = res.mirrors.find((x) => x.id == pick) || {};
 								ui.showModal(t('mirror'), [
-									this.rtlBox([ txt('div', 'cn-upg-info', t('mirror_done').replace('%s', m.name || r.base)) ]),
+									this.rtlBox([ txt('div', 'cn-upg-info', t('mirror_done').replace('%s', m.name || r.base) + (pick != 'official' ? ' ' + t('mirror_kept') : '')) ]),
 									E('div', { 'class': 'right' }, [
 										E('button', { 'class': 'btn', 'click': ui.hideModal }, [ t('close') ]),
 										' ',
