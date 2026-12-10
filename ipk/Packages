@@ -1,0 +1,17 @@
+Package: luci-theme-corenet
+Version: 1.3.0-r1
+Depends: libc, luci-base
+Source: feeds/base/luci-theme-corenet
+SourceName: luci-theme-corenet
+License: Apache-2.0
+Section: luci
+SourceDateEpoch: 1784877710
+URL: https://github.com/openwrt/luci
+Maintainer: OpenWrt LuCI community
+Architecture: all
+Installed-Size: 368640
+Filename: luci-theme-corenet_1.3.0-r1_all.ipk
+Size: 161198
+SHA256sum: b8f6626bd74dcea2b8034486b1a8c1d08c359a4b1173b57665188b667c117da4
+Description:  CoreNet - modern bilingual (FA/EN) theme with dashboard and menu search
+
