@@ -111,6 +111,7 @@ jobs:
         run: |
           # opkg feed for GitHub Pages: src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk
           export PATH="$GITHUB_WORKSPACE/sdk/staging_dir/host/bin:$PATH"
+          export MKHASH="$GITHUB_WORKSPACE/sdk/staging_dir/host/bin/mkhash"
           mkdir -p pages/ipk
           cp out/*.ipk pages/ipk/
           cd pages/ipk
