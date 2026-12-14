@@ -11,8 +11,8 @@ Maintainer: OpenWrt LuCI community
 Architecture: all
 Installed-Size: 61440
 Filename: luci-app-traffic-quota_1.0.0-r1_all.ipk
-Size: 15562
-SHA256sum: 367aa5a7ab11d73af4047df779cca85b5a5e7c512239ec8d663cd01fe3de7f34
+Size: 15563
+SHA256sum: e91bb4a14e21c30ce624b004a7d2825392c8662d9755b0072bfe1593ad30cc4c
 Description:  Traffic Quota - daily / monthly volume limit per device (FA/EN)
 
 Package: luci-theme-corenet
