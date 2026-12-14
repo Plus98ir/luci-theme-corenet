@@ -1,0 +1,2 @@
+luci-theme-corenet v1.3.0
+luci-app-traffic-quota v1.0.0
