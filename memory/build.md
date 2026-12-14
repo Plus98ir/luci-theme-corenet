@@ -9,3 +9,5 @@
 - From v1.2.0 CI has 3 jobs: build (apk, 25.12 SDK, signs + feed), ipk (latest 24.10 SDK, unsigned ipk), release (needs both; apk + ipk + corenet.pem).
 - Feeds on gh-pages are published only by the release job (tags): pages-apk (apk + packages.adb + corenet.pem + .nojekyll) and pages-ipk (ipk + Packages(.gz) + Packages.sig + corenet-opkg.pub). ipkg-make-index.sh needs MKHASH=<sdk>/staging_dir/host/bin/mkhash.
 - workflow_dispatch on main = test build (no release, no feed publish).
+- From 2026-12-14 the feeds are published by .github/workflows/feed.yml (not build.yml): signs the latest releases of luci-theme-corenet AND luci-app-traffic-quota (unsigned-*.apk) into one feed, writes versions.txt; runs after a tagged Build, every 3 h (skips when versions.txt unchanged) and by hand.
+- Never reuse a package file name with new content: Cloudflare edges keep the old .apk (ADB integrity error).
