@@ -150,19 +150,8 @@ jobs:
           path: out
           merge-multiple: true
 
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: pages-*
-          path: pages
-          merge-multiple: true
-
-      - name: Publish apk + opkg feeds
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./pages
-          publish_branch: gh-pages
-          keep_files: false
+      # The feeds (gh-pages) are published by feed.yml, which runs after this
+      # workflow and also adds luci-app-traffic-quota to the same feed.
 
       - name: File names
         run: |

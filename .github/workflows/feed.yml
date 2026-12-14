@@ -1,0 +1,121 @@
+name: Feed
+
+# One signed package feed for all CoreNet packages:
+#   https://corenetbase.com/luci-theme-corenet/apk/packages.adb   (OpenWrt 25.12+)
+#   src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk (OpenWrt 24.10)
+# Built from the latest releases of luci-theme-corenet and luci-app-traffic-quota.
+# Runs after a CoreNet build, every 3 hours (publishes only when a version
+# changed) and by hand.
+
+on:
+  workflow_run:
+    workflows: [ Build ]
+    types: [ completed ]
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  feed:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Latest releases
+        id: v
+        run: |
+          c=$(gh release view --repo Plus98ir/luci-theme-corenet --json tagName -q .tagName)
+          q=$(gh release view --repo Plus98ir/luci-app-traffic-quota --json tagName -q .tagName 2>/dev/null || echo none)
+          printf 'luci-theme-corenet %s\nluci-app-traffic-quota %s\n' "$c" "$q" > versions.txt
+          cat versions.txt
+          old=$(curl -fsSL https://corenetbase.com/luci-theme-corenet/versions.txt 2>/dev/null || true)
+          if [ "${{ github.event_name }}" = schedule ] && [ "$old" = "$(cat versions.txt)" ]; then
+            echo "Feed is up to date"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+          echo "c=$c" >> "$GITHUB_OUTPUT"
+          echo "q=$q" >> "$GITHUB_OUTPUT"
+
+      - name: Download packages
+        if: steps.v.outputs.skip != '1'
+        run: |
+          mkdir -p dl
+          gh release download "${{ steps.v.outputs.c }}" --repo Plus98ir/luci-theme-corenet -p '*.apk' -p '*.ipk' -D dl
+          if [ "${{ steps.v.outputs.q }}" != none ]; then
+            gh release download "${{ steps.v.outputs.q }}" --repo Plus98ir/luci-app-traffic-quota -p '*.apk' -p '*.ipk' -D dl
+            for f in dl/unsigned-*.apk; do [ -f "$f" ] && mv "$f" "dl/${f#dl/unsigned-}"; done
+          fi
+          ls -la dl
+
+      - name: Download SDKs (apk / opkg tools)
+        if: steps.v.outputs.skip != '1'
+        run: |
+          get() {
+            base="https://downloads.openwrt.org/releases/$1/targets/x86/64"
+            sdk=$(curl -fsSL "$base/sha256sums" | grep -o 'openwrt-sdk-[^ ]*\.tar\.zst' | head -1)
+            echo "SDK $1: $sdk"
+            curl -fsSL "$base/$sdk" -o "$2.tar.zst"
+            mkdir "$2"
+            tar --zstd -xf "$2.tar.zst" -C "$2" --strip-components=1
+          }
+          get 25.12.6 sdk
+          get "$(curl -fsSL https://downloads.openwrt.org/releases/ | grep -o '24\.10\.[0-9]*' | sort -uV | tail -1)" sdk24
+
+      - name: apk feed
+        if: steps.v.outputs.skip != '1'
+        env:
+          APK_SIGN_KEY: ${{ secrets.APK_SIGN_KEY }}
+        run: |
+          APK=$GITHUB_WORKSPACE/sdk/staging_dir/host/bin/apk
+          umask 077
+          printf '%s\n' "$APK_SIGN_KEY" > /tmp/corenet-private.pem
+          mkdir -p pages/apk
+          cp dl/*.apk pages/apk/
+          for f in pages/apk/*.apk; do
+            $APK adbsign --allow-untrusted --reset-signatures --sign-key /tmp/corenet-private.pem "$f"
+          done
+          $APK mkndx --allow-untrusted --sign-key /tmp/corenet-private.pem \
+            --description "CoreNet packages" --output pages/apk/packages.adb pages/apk/*.apk
+          rm -f /tmp/corenet-private.pem
+          mkdir -p /tmp/keys && cp corenet.pem /tmp/keys/
+          $APK verify --keys-dir /tmp/keys pages/apk/*.apk pages/apk/packages.adb
+          cp corenet.pem pages/apk/
+          ls -la pages/apk
+
+      - name: opkg feed
+        if: steps.v.outputs.skip != '1'
+        env:
+          OPKG_SIGN_KEY: ${{ secrets.OPKG_SIGN_KEY }}
+        run: |
+          export PATH="$GITHUB_WORKSPACE/sdk24/staging_dir/host/bin:$PATH"
+          export MKHASH="$GITHUB_WORKSPACE/sdk24/staging_dir/host/bin/mkhash"
+          mkdir -p pages/ipk
+          cp dl/*.ipk pages/ipk/
+          cd pages/ipk
+          "$GITHUB_WORKSPACE/sdk24/scripts/ipkg-make-index.sh" . > Packages
+          gzip -9nk Packages
+          umask 077
+          printf '%s\n' "$OPKG_SIGN_KEY" > /tmp/opkg.key
+          usign -S -m Packages -s /tmp/opkg.key -x Packages.sig
+          rm -f /tmp/opkg.key
+          usign -V -m Packages -p "$GITHUB_WORKSPACE/corenet-opkg.pub"
+          cp "$GITHUB_WORKSPACE/corenet-opkg.pub" .
+          cat Packages
+          cd ../..
+          cp versions.txt pages/
+          touch pages/.nojekyll
+
+      - name: Publish
+        if: steps.v.outputs.skip != '1'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./pages
+          publish_branch: gh-pages
+          keep_files: false
