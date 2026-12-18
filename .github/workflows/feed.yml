@@ -108,6 +108,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/corenet-opkg.pub" .
           cat Packages
           cd ../..
+          cp -r site/. pages/
           cp versions.txt pages/
           touch pages/.nojekyll
 

@@ -15,6 +15,6 @@ Read next: TASKS.md → latest journal/ month → memory/README.md. Docs index: 
 
 ## Rules
 - Icons: Iconoir only (regular, stroke 1.5). Source: npm package `iconoir` (scratch download), copy the inner markup into ICON / header.ut / icons/*.svg.
-- Sadeq: NO page on the main corenetbase.com site / descriptions.json for now - GitHub README only. Ask before adding.
+- Project page: `site/` (bilingual FA/EN) published to `gh-pages` at `https://corenetbase.com/luci-theme-corenet/` via `.github/workflows/pages.yml` (`keep_files: true` preserves `apk/`, `ipk/`, `versions.txt`; `feed.yml` also copies `site/.` into `pages/`).
 - Write workflow files with explicit UTF-8 (python open() default on Windows is cp1252).
 - Deploy + screenshot steps: memory/router.md. Build/CI/feed: memory/build.md. LuCI gotchas: memory/luci.md.

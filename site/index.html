@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<meta name="referrer" content="no-referrer">
+<title>CoreNet — modern LuCI theme for OpenWrt</title>
+<meta name="description" content="Modern bilingual (English + Persian) LuCI theme for OpenWrt 25.12+ and 24.10: grouped sidebar, Ctrl+K menu search, live dashboard, Upgrade all, package mirror switch, dark/light mode.">
+<meta property="og:title" content="CoreNet — LuCI theme for OpenWrt">
+<meta property="og:description" content="Modern bilingual (EN/FA) LuCI theme for OpenWrt: grouped sidebar, Ctrl+K search, live dashboard, Upgrade all, mirror switch, dark & light mode.">
+<meta property="og:image" content="https://corenetbase.com/luci-theme-corenet/img/cover.png">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<style>
+:root{--gutter:max(50px,3vw)}@media (max-width:640px){:root{--gutter:16px}}
+@font-face{font-family:Vazirmatn;font-weight:400;font-display:swap;src:url(fonts/Vazirmatn-Regular.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:500;font-display:swap;src:url(fonts/Vazirmatn-Medium.woff2) format('woff2')}
+@font-face{font-family:Vazirmatn;font-weight:700;font-display:swap;src:url(fonts/Vazirmatn-Bold.woff2) format('woff2')}
+:root{--bg:#09090b;--panel:#131316;--card:#16161a;--line:#2a2a31;--text:#f1f1f4;--muted:#a1a1aa;--dim:#71717a;--red:#ef4444;--orange:#f97316;--blue:#3b82f6;--violet:#8b5cf6;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:Vazirmatn,system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--text);font-size:16px;line-height:1.7;
+  background:radial-gradient(1100px 600px at 92% -10%,rgba(239,68,68,.15),transparent 60%),radial-gradient(950px 600px at -10% 42%,rgba(139,92,246,.11),transparent 60%),var(--bg)}
+a{color:inherit}
+code{font-size:.92em;color:#d4d4d8;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+main{width:100%;padding:24px var(--gutter)}
+@media (max-width:700px){main{padding:16px var(--gutter)}}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px;white-space:nowrap;text-decoration:none;font-weight:700;font-size:19px}
+.brand img{width:40px;height:40px;border-radius:10px}
+.nr{display:flex;align-items:center;gap:10px}
+.lang{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.lang button{font:inherit;font-size:13px;font-weight:700;border:0;background:transparent;color:var(--muted);padding:4px 11px;border-radius:7px;cursor:pointer}
+.lang button.on{background:rgba(255,255,255,.1);color:var(--text)}
+.gh{display:inline-flex;align-items:center;gap:7px;font-size:14px;text-decoration:none;color:var(--muted);padding:7px 12px;border:1px solid var(--line);border-radius:10px}
+.gh:hover{color:var(--text);border-color:#3f3f49}
+.gh svg{width:17px;height:17px}
+.hero{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:48px;align-items:center;min-height:min(calc(100vh - 140px),720px);padding-bottom:30px}
+@media (max-width:1000px){.hero{grid-template-columns:1fr;min-height:0;gap:30px}}
+h1{font-size:clamp(38px,4.4vw,64px);line-height:1.12;font-weight:700;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,var(--red),var(--orange) 52%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.3vw,20px);color:var(--muted);margin:18px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:700;text-decoration:none;border-radius:14px;padding:14px 22px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:#3f3f49;transform:translateY(-1px)}
+.btn svg{width:20px;height:20px}
+.btn.primary{background:linear-gradient(135deg,var(--red),var(--orange));border:0;color:#fff;box-shadow:0 10px 30px rgba(239,68,68,.28)}
+.ver{font-size:.8em;opacity:.85;font-weight:500;direction:ltr;unicode-bidi:isolate}
+.small{font-size:13.5px;color:var(--dim);margin-top:14px}
+.shot{width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6);display:block;cursor:zoom-in}
+section{margin-top:72px}
+h2{font-size:clamp(26px,2.3vw,34px);margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.f .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(249,115,22,.13);color:#fb923c;margin-bottom:12px}
+.f .ic svg{width:22px;height:22px}
+.f h3{font-size:17px;margin-bottom:4px}
+.f p{color:var(--muted);font-size:14.5px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.gcard img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;cursor:zoom-in;background:#0d0d10;border-bottom:1px solid var(--line)}
+.gcard.phone img{aspect-ratio:auto;max-height:420px;object-fit:contain;padding:12px}
+.gcard .cap{padding:14px 18px}
+.gcard .cap b{display:block;font-size:15.5px;margin-bottom:2px}
+.gcard .cap span{font-size:13.5px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;counter-reset:s}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
+.st::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,var(--red),var(--orange));color:#fff;margin-bottom:12px}
+.st h3{font-size:17px;margin-bottom:4px}.st p{color:var(--muted);font-size:14.5px}
+pre{background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:32px 14px 12px;margin-top:10px;font-size:12.5px;line-height:1.55;overflow-x:auto;white-space:pre;text-align:left;color:#d4d4d8;position:relative}
+.cp{position:absolute;top:6px;right:6px;direction:ltr;font:inherit;font-size:11.5px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:7px;padding:2px 8px;cursor:pointer}
+.cp:hover{color:var(--text)}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 16px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:rgba(249,115,22,.15);border-color:rgba(249,115,22,.5);color:var(--text)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+ul.chk{list-style:none;display:grid;gap:12px}
+ul.chk li{padding-inline-start:30px;position:relative;color:var(--muted)}
+ul.chk li b{color:var(--text);font-weight:500}
+ul.chk li::before{content:"";position:absolute;inset-inline-start:0;top:6px;width:18px;height:18px;border-radius:6px;background:rgba(34,197,94,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322c55e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat}
+.faq{display:grid;gap:12px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.faq summary{cursor:pointer;font-weight:500}
+.faq p{color:var(--muted);font-size:14.5px;margin-top:8px}
+.dl{margin-top:70px;background:linear-gradient(135deg,rgba(239,68,68,.13),rgba(139,92,246,.11));border:1px solid var(--line);border-radius:24px;padding:36px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+footer{margin-top:40px;padding:24px 0 10px;border-top:1px solid var(--line);color:var(--dim);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.86);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;z-index:99;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:min(1280px,96vw);max-height:92vh;border-radius:14px;border:1px solid var(--line);box-shadow:0 30px 90px rgba(0,0,0,.75)}
+</style>
+</head>
+<body>
+<main>
+  <nav>
+    <a class="brand" href="./"><img src="img/logo.svg" alt="">CoreNet</a>
+    <div class="nr">
+      <div class="lang" id="lang"><button data-l="fa">فا</button><button data-l="en">EN</button></div>
+      <a class="gh" href="https://github.com/Plus98ir/luci-theme-corenet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <h1 data-i="h1"></h1>
+      <p class="lead" data-i="lead"></p>
+      <div class="cta">
+        <a class="btn primary" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg><span data-i="install"></span></a>
+        <a class="btn" href="https://github.com/Plus98ir/luci-theme-corenet/releases/latest" target="_blank" rel="noopener"><span data-i="rel"></span> <span class="ver" id="ver"></span></a>
+      </div>
+      <p class="small" data-i="req"></p>
+    </div>
+    <img class="shot" data-zoom="1" data-src-en="img/dashboard-en.png" data-src-fa="img/dashboard-fa.png" alt="CoreNet Dashboard">
+  </div>
+
+  <section>
+    <h2 data-i="fTitle"></h2>
+    <p class="sub" data-i="fSub"></p>
+    <div class="grid" id="feat"></div>
+  </section>
+
+  <section>
+    <h2 data-i="gTitle"></h2>
+    <p class="sub" data-i="gSub"></p>
+    <div class="gallery" id="gal"></div>
+  </section>
+
+  <section id="install">
+    <h2 data-i="iTitle"></h2>
+    <p class="sub" data-i="iSub"></p>
+    <div class="tabs" id="tabs"><button data-t="apk">OpenWrt 25.12+ (apk)</button><button data-t="ipk">OpenWrt 24.10 (opkg)</button><button data-t="ssh">SSH</button></div>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section>
+    <div class="split">
+      <div>
+        <h2 data-i="uTitle"></h2>
+        <p class="sub" data-i="uSub"></p>
+        <ul class="chk" id="use"></ul>
+      </div>
+      <img class="shot" data-zoom="1" src="img/light-software.png" alt="Light mode and Upgrade all">
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i="qTitle"></h2>
+    <div class="faq" id="faq"></div>
+  </section>
+
+  <div class="dl">
+    <div><h2 data-i="dlTitle" style="margin:0"></h2><p class="sub" data-i="dlSub" style="margin:4px 0 0"></p></div>
+    <div class="cta">
+      <a class="btn primary" href="#install"><span data-i="install"></span></a>
+      <a class="btn" href="https://corenetbase.com/luci-app-traffic-quota/" data-i="quota"></a>
+    </div>
+  </div>
+
+  <footer>
+    <span data-i="foot"></span>
+    <span><a href="https://corenetbase.com/">corenetbase.com</a> · <a href="https://corenetbase.com/#support" data-i="support"></a></span>
+  </footer>
+</main>
+
+<div class="lb" id="lb"><img id="lbimg" alt=""></div>
+
+<script>
+var KEY = '-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEddziHMBCZj3GlDV2RsEBaoz1O2MP\nQrpFaEhmFk9456QWGmnq9HSk6ECbrauI9sN+2+KPvVDnyKDP75yLtu2lNA==\n-----END PUBLIC KEY-----';
+var OKEY = 'untrusted comment: CoreNet opkg feed key\nRWQTjd/GSrhfyNPEfnD9ixBDZUAsrAzQVdB0AIdxKXO+HsR3HBTT2Hxm';
+var FEED = 'https://corenetbase.com/luci-theme-corenet/apk/packages.adb';
+var OFEED = 'src/gz corenet https://corenetbase.com/luci-theme-corenet/ipk';
+var SSH_APK = 'wget -O /etc/apk/keys/corenet.pem https://corenetbase.com/luci-theme-corenet/apk/corenet.pem\necho ' + FEED + ' >> /etc/apk/repositories.d/customfeeds.list\napk update && apk add luci-theme-corenet';
+var SSH_IPK = 'wget -O /tmp/corenet-opkg.pub https://corenetbase.com/luci-theme-corenet/ipk/corenet-opkg.pub\nopkg-key add /tmp/corenet-opkg.pub\necho \'' + OFEED + '\' >> /etc/opkg/customfeeds.conf\nopkg update && opkg install luci-theme-corenet';
+var IC = {
+  sidebar: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  up: '<path d="M12 19V5m0 0-5 5m5-5 5 5"/><path d="M5 21h14"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
+  lang: '<path d="M4 5h8M8 3v2m3 0c-1 5-4 8-7 9m2-5c1 2 3 4 6 5"/><path d="m13 21 4-9 4 9m-7-3h6"/>',
+  theme: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'
+};
+var T = {
+  en: {
+    title: 'CoreNet — modern LuCI theme for OpenWrt',
+    h1: 'A modern <span>LuCI theme</span> for OpenWrt',
+    lead: 'CoreNet replaces the old top bar with a grouped sidebar, adds a live dashboard, Ctrl+K menu search, bilingual help cards, one-click Upgrade all and an automatic package mirror switch — all in ~150 KB.',
+    install: 'Install', rel: 'Release',
+    req: 'Free and open source · OpenWrt 25.12+ (apk) and 24.10 (ipk) · every router model · English + Persian',
+    fTitle: 'What you get', fSub: 'Built on standard LuCI widgets, so every app — including PassWall and Lua pages — keeps working.',
+    feat: [
+      ['sidebar', 'Grouped sidebar & Favorites', 'Iconoir icons for every page, accordion groups (one open at a time) and Favorites to pin the pages you open most.'],
+      ['search', 'Ctrl+K menu search', 'Press Ctrl+K or / and search in English or Persian (wifi, backup, رمز, پسوال…). Jump straight in with Enter.'],
+      ['dash', 'Live home dashboard', 'Internet & public IP, uptime, memory, storage warning above 80%, clients, Wi-Fi radios, proxy status (PassWall / OpenClash / HomeProxy / Nikki) and updates.'],
+      ['up', 'One-click Upgrade all', 'Next to Update lists… on System › Software. Previews packages, skips kmods, runs in the background with a live log and survives panel restarts.'],
+      ['globe', 'Package server switch', 'If downloads.openwrt.org is slow or blocked, CoreNet tests official OpenWrt mirrors from the router and switches with one click — and keeps your mirror after sysupgrade.'],
+      ['help', 'Help card on every page', 'Short bilingual explanation of what each LuCI page does, with clear warnings before risky settings (WAN, firewall, flashing).'],
+      ['lang', 'English + Persian (RTL)', 'One click switches menus, help and dashboard; Persian mirrors the layout to right-to-left with Persian digits and built-in offline Vazirmatn font.'],
+      ['theme', 'Dark, Light & Mobile', 'Pure black dark mode, crisp light mode or Auto — remembered per browser. Slide-out mobile menu and sticky Save & Apply bar.']
+    ],
+    gTitle: 'Screenshots', gSub: 'Click any screenshot to view it full size.',
+    gal: [
+      ['img/search.png', 'Menu search (Ctrl+K)', 'Search any LuCI page in English or Persian and jump with Enter.', false],
+      ['img/mirror-fa.png', 'Package server switch', 'Tests official OpenWrt mirrors from the router and switches in one click.', false],
+      ['img/login.png', 'Clean login page', 'Centered login screen showing your router name and model.', false],
+      ['img/help-fa.png', 'Per-page help cards', 'Bilingual explanation and warnings right inside each settings page.', false],
+      ['img/mobile-dashboard.png', 'Mobile dashboard', 'Built for phones with readable status cards and touch controls.', true],
+      ['img/mobile-menu.png', 'Mobile slide-out menu', 'Grouped navigation, quick language & theme buttons on one row.', true]
+    ],
+    iTitle: 'Install', iSub: 'Signed CoreNet feed — once added, updates appear automatically in System › Software.',
+    steps: {
+      apk: [
+        ['Add the public key', 'System › Administration › Repo Public Keys — paste this once:', KEY],
+        ['Add the feed', 'Add this line to <code>/etc/apk/repositories.d/customfeeds.list</code>:', FEED],
+        ['Install & select theme', 'System › Software › Update lists…, search <code>luci-theme-corenet</code> and press Install. Then pick <b>CoreNet</b> in System › System › Language and Style and press <code>Ctrl+F5</code>.', '']
+      ],
+      ipk: [
+        ['Add the opkg key', 'System › Administration › Repo Public Keys — paste this once:', OKEY],
+        ['Add the feed', 'System › Software › Configure opkg… — add this line to <code>/etc/opkg/customfeeds.conf</code>:', OFEED],
+        ['Install & select theme', 'Update lists…, install <code>luci-theme-corenet</code> (or upload the <code>.ipk</code> from Releases), then pick <b>CoreNet</b> in System › System › Language and Style.', '']
+      ],
+      ssh: [
+        ['OpenWrt 25.12+ (apk)', 'Run on the router via SSH:', SSH_APK],
+        ['OpenWrt 24.10 (opkg)', 'Run on the router via SSH:', SSH_IPK]
+      ]
+    },
+    uTitle: 'Customization & tips', uSub: 'Everything stays lightweight and respects your router config.',
+    use: [
+      '<b>Default language & theme</b> — set via UCI: <code>uci set luci.corenet.lang=fa</code> (<code>auto</code> / <code>fa</code> / <code>en</code>) and <code>uci set luci.corenet.theme=dark</code> (<code>dark</code> / <code>light</code> / <code>auto</code>), then <code>uci commit luci</code>.',
+      '<b>Your own notes & default pins</b> — create <code>/www/luci-static/corenet/custom.js</code> with <code>window.CN_NOTES</code> and <code>window.CN_PINS</code>.',
+      '<b>Mirror survives firmware upgrades</b> — your chosen mirror is saved in <code>/etc/corenet/mirror</code> and re-applied on first boot after sysupgrade.',
+      '<b>Post-upgrade hook</b> — make <code>/etc/corenet/post-upgrade</code> executable to run your own script after Upgrade all succeeds.'
+    ],
+    qTitle: 'Questions',
+    faq: [
+      ['Does it replace my current theme right after install?', 'No. Installing CoreNet keeps your current theme until you select CoreNet in System › System › Language and Style.'],
+      ['Will PassWall, PassWall 2 or other Lua apps break?', 'No. CoreNet is built on standard LuCI Bootstrap widgets, so every LuCI app — both modern JS and older Lua apps — continues to work normally.'],
+      ['Which OpenWrt versions and routers are supported?', 'OpenWrt 25.12+ (apk) and OpenWrt 24.10 (opkg). The package is architecture-independent (noarch), so it works on every router model.'],
+      ['How do I switch back to downloads.openwrt.org?', 'Open System › Software › Package server and select downloads.openwrt.org. Your original feed file is always kept as a backup.'],
+      ['Does it need internet for fonts or icons?', 'No. Vazirmatn fonts and Iconoir SVG icons are bundled inside the package, so the panel works completely offline.']
+    ],
+    dlTitle: 'Ready to upgrade LuCI?', dlSub: 'Free, open source (Apache-2.0), ~150 KB.', quota: 'Traffic Quota app',
+    foot: 'CoreNet — open source by PLUS98IR', support: '☕ Support'
+  },
+  fa: {
+    title: 'CoreNet — تم مدرن LuCI برای OpenWrt',
+    h1: 'تم مدرن و دوزبانه <span>LuCI</span> برای OpenWrt',
+    lead: 'CoreNet نوار بالایی قدیمی LuCI را با منوی کناری دسته‌بندی‌شده جایگزین می‌کند؛ همراه با داشبورد زنده، جست‌وجوی منو با Ctrl+K، راهنمای دوزبانه در هر صفحه، دکمهٔ «آپدیت همه» و تغییر خودکار سرور پکیج‌ها — همه‌چیز در حدود ۱۵۰ کیلوبایت.',
+    install: 'نصب', rel: 'دانلود',
+    req: 'رایگان و متن‌باز · OpenWrt 25.12 به بعد (apk) و 24.10 (ipk) · همه‌ی مدل‌های روتر · فارسی و انگلیسی',
+    fTitle: 'امکانات', fSub: 'ساخته‌شده روی ساختار استاندارد LuCI؛ بنابراین همه‌ی برنامه‌ها مثل PassWall و صفحات Lua بدون مشکل کار می‌کنند.',
+    feat: [
+      ['sidebar', 'منوی کناری و علاقه‌مندی‌ها', 'آیکون‌های Iconoir برای هر صفحه، گروه‌های آکاردئونی (هر بار یک گروه باز) و بخش Favorites برای پین کردن صفحات پرکاربرد.'],
+      ['search', 'جست‌وجوی منو با Ctrl+K', 'با Ctrl+K یا / به فارسی یا انگلیسی جست‌وجو کنید (wifi، رمز، backup، پسوال…) و با Enter مستقیم وارد صفحه شوید.'],
+      ['dash', 'داشبورد زنده‌ی خانه', 'وضعیت اینترنت و IP عمومی، آپتایم، رم، حافظه (هشدار بالای ۸۰٪)، دستگاه‌های متصل، رادیوهای Wi-Fi، وضعیت پراکسی (PassWall / OpenClash / HomeProxy / Nikki) و آپدیت‌ها.'],
+      ['up', 'آپدیت همه با یک کلیک', 'کنار Update lists… در System › Software. اول لیست را نشان می‌دهد، ماژول‌های کرنل را رد می‌کند، در پس‌زمینه با لاگ زنده اجرا می‌شود و با ری‌استارت پنل قطع نمی‌شود.'],
+      ['globe', 'تغییر سرور پکیج‌ها (Mirror)', 'اگر downloads.openwrt.org کند یا مسدود باشد، میرورهای رسمی OpenWrt را از روی روتر تست می‌کند و با یک کلیک جابه‌جا می‌شود؛ بعد از آپدیت فریمور هم حفظ می‌شود.'],
+      ['help', 'کارت راهنما در هر صفحه', 'توضیح کوتاه و دوزبانه از کارکرد هر صفحه همراه با هشدار برای تنظیمات حساس (WAN، فایروال، فلش کردن).'],
+      ['lang', 'فارسی (راست‌به‌چپ) و انگلیسی', 'با یک کلیک منوها، راهنما و داشبورد تغییر زبان می‌دهند؛ حالت فارسی کاملاً راست‌به‌چپ با اعداد فارسی و فونت داخلی وزیرمتن (آفلاین) است.'],
+      ['theme', 'تیره، روشن و موبایل‌محور', 'حالت مشکی یکدست، روشن یا خودکار (ذخیره در هر مرورگر)، منوی کشویی موبایل و نوار چسبان Save & Apply.']
+    ],
+    gTitle: 'تصاویر محیط', gSub: 'برای دیدن اندازه‌ی اصلی روی هر تصویر کلیک کنید.',
+    gal: [
+      ['img/search.png', 'جست‌وجوی منو (Ctrl+K)', 'جست‌وجوی فارسی و انگلیسی میان همه‌ی صفحات LuCI و پرش سریع با Enter.', false],
+      ['img/mirror-fa.png', 'تغییر سرور پکیج‌ها', 'تست خودکار میرورهای رسمی OpenWrt از روی روتر و انتخاب با یک کلیک.', false],
+      ['img/login.png', 'صفحه‌ی ورود اختصاصی', 'طراحی تمیز و وسط‌چین با نمایش نام و مدل روتر.', false],
+      ['img/help-fa.png', 'کارت راهنمای هر صفحه', 'توضیح کوتاه و هشدارهای کاربردی داخل خود صفحات تنظیمات.', false],
+      ['img/mobile-dashboard.png', 'داشبورد در موبایل', 'کارت‌های خوانا و چیدمان بهینه‌شده برای صفحه‌ی گوشی.', true],
+      ['img/mobile-menu.png', 'منوی موبایل', 'منوی کشویی دسته‌بندی‌شده با دکمه‌های زبان و تم در یک ردیف.', true]
+    ],
+    iTitle: 'نصب', iSub: 'پکیج در فید امضاشده‌ی CoreNet است؛ پس آپدیت‌ها خودکار در System › Software نمایش داده می‌شوند.',
+    steps: {
+      apk: [
+        ['کلید عمومی را اضافه کنید', 'در مسیر System › Administration › Repo Public Keys این کلید را یک بار وارد کنید:', KEY],
+        ['فید را اضافه کنید', 'این خط را به فایل <code>/etc/apk/repositories.d/customfeeds.list</code> اضافه کنید:', FEED],
+        ['نصب و فعال‌سازی تم', 'در System › Software دکمه‌ی Update lists… را بزنید، <code>luci-theme-corenet</code> را نصب کنید و سپس از System › System › Language and Style گزینه‌ی <b>CoreNet</b> را انتخاب کرده و <code>Ctrl+F5</code> بزنید.', '']
+      ],
+      ipk: [
+        ['کلید opkg را اضافه کنید', 'در مسیر System › Administration › Repo Public Keys این کلید را یک بار وارد کنید:', OKEY],
+        ['فید را اضافه کنید', 'در System › Software › Configure opkg… این خط را به <code>/etc/opkg/customfeeds.conf</code> اضافه کنید:', OFEED],
+        ['نصب و فعال‌سازی تم', 'Update lists… را بزنید و <code>luci-theme-corenet</code> را نصب کنید (یا فایل <code>.ipk</code> را از Releases آپلود کنید) و سپس از Language and Style تم <b>CoreNet</b> را برگزینید.', '']
+      ],
+      ssh: [
+        ['OpenWrt 25.12 به بعد (apk)', 'از طریق SSH روی روتر اجرا کنید:', SSH_APK],
+        ['OpenWrt 24.10 (opkg)', 'از طریق SSH روی روتر اجرا کنید:', SSH_IPK]
+      ]
+    },
+    uTitle: 'شخصی‌سازی و نکات', uSub: 'سبک، امن و هماهنگ با تنظیمات استاندارد روتر.',
+    use: [
+      '<b>زبان و تم پیش‌فرض</b> — با UCI قابل تنظیم است: <code>uci set luci.corenet.lang=fa</code> (<code>auto</code> / <code>fa</code> / <code>en</code>) و <code>uci set luci.corenet.theme=dark</code> (<code>dark</code> / <code>light</code> / <code>auto</code>) و در پایان <code>uci commit luci</code>.',
+      '<b>یادداشت شخصی و پین‌های پیش‌فرض</b> — با ساخت فایل <code>/www/luci-static/corenet/custom.js</code> و تعریف <code>window.CN_NOTES</code> و <code>window.CN_PINS</code>.',
+      '<b>حفظ میرور بعد از آپدیت فریمور</b> — میرور انتخابی در <code>/etc/corenet/mirror</code> ذخیره شده و در اولین بوت بعد از sysupgrade دوباره اعمال می‌شود.',
+      '<b>اسکریپت بعد از آپدیت همه</b> — اگر <code>/etc/corenet/post-upgrade</code> را اجرایی کنید، پس از موفقیت Upgrade all اجرا می‌شود.'
+    ],
+    qTitle: 'سؤال‌ها',
+    faq: [
+      ['بلافاصله بعد از نصب، تم فعلی عوض می‌شود؟', 'نه. بعد از نصب تم فعلی سر جایش می‌ماند تا خودتان در System › System › Language and Style گزینه‌ی CoreNet را انتخاب کنید.'],
+      ['با PassWall یا برنامه‌های قدیمی Lua مشکلی پیش می‌آید؟', 'نه. CoreNet روی ویجت‌های استاندارد Bootstrap در LuCI ساخته شده، پس همه‌ی اپ‌های جدید JS و قدیمی Lua عادی کار می‌کنند.'],
+      ['روی چه نسخه‌ها و روترهایی نصب می‌شود؟', 'روی OpenWrt 25.12 به بعد (apk) و 24.10 (opkg). پکیج مستقل از معماری (noarch) است و روی همه‌ی مدل‌های روتر نصب می‌شود.'],
+      ['چطور به downloads.openwrt.org برگردم؟', 'در System › Software › Package server گزینه‌ی downloads.openwrt.org را انتخاب کنید. فایل فید اصلی همیشه به‌عنوان بکاپ نگه داشته می‌شود.'],
+      ['برای فونت یا آیکون به اینترنت نیاز دارد؟', 'نه. فونت وزیرمتن و آیکون‌های Iconoir داخل خود پکیج هستند و پنل کاملاً آفلاین هم درست نمایش داده می‌شود.']
+    ],
+    dlTitle: 'آماده‌ی ظاهر جدید LuCI هستید؟', dlSub: 'رایگان، متن‌باز (Apache-2.0)، حدود ۱۵۰ کیلوبایت.', quota: 'اپ سهمیه ترافیک',
+    foot: 'CoreNet — متن‌باز از PLUS98IR', support: '☕ حمایت'
+  }
+};
+var lang, tab = 'apk';
+lang = (location.search.match(/[?&]lang=(fa|en)/) || [])[1];
+try { if (!lang) lang = localStorage.getItem('corenet.site.lang'); } catch (e) {}
+if (!lang) lang = (navigator.language || '').indexOf('fa') === 0 ? 'fa' : 'en';
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function svg(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; }
+function steps() {
+  var L = T[lang];
+  document.getElementById('steps').innerHTML = L.steps[tab].map(function (s) {
+    return '<div class="st"><h3>' + s[0] + '</h3><p>' + s[1] + '</p>' + (s[2] ? '<pre><button class="cp">' + (lang === 'fa' ? 'کپی' : 'Copy') + '</button>' + esc(s[2]) + '</pre>' : '') + '</div>';
+  }).join('');
+  document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
+}
+function apply() {
+  var L = T[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.title = L.title;
+  document.querySelectorAll('[data-i]').forEach(function (el) { el.innerHTML = L[el.dataset.i]; });
+  document.querySelectorAll('[data-src-' + lang + ']').forEach(function (el) { el.src = el.getAttribute('data-src-' + lang); });
+  document.getElementById('feat').innerHTML = L.feat.map(function (f) { return '<div class="f"><div class="ic">' + svg(IC[f[0]]) + '</div><h3>' + f[1] + '</h3><p>' + f[2] + '</p></div>'; }).join('');
+  document.getElementById('gal').innerHTML = L.gal.map(function (g) {
+    return '<div class="gcard' + (g[3] ? ' phone' : '') + '"><img data-zoom="1" src="' + g[0] + '" alt="' + esc(g[1]) + '" loading="lazy"><div class="cap"><b>' + g[1] + '</b><span>' + g[2] + '</span></div></div>';
+  }).join('');
+  document.getElementById('use').innerHTML = L.use.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  document.getElementById('faq').innerHTML = L.faq.map(function (q) { return '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('');
+  document.querySelectorAll('#lang button').forEach(function (b) { b.classList.toggle('on', b.dataset.l === lang); });
+  steps();
+}
+document.getElementById('lang').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  lang = b.dataset.l; try { localStorage.setItem('corenet.site.lang', lang); } catch (x) {}
+  apply();
+};
+document.getElementById('tabs').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.t; steps();
+};
+document.getElementById('steps').onclick = function (e) {
+  var b = e.target.closest('.cp'); if (!b) return;
+  var t = b.parentNode.textContent.slice(b.textContent.length);
+  navigator.clipboard.writeText(t).then(function () { b.textContent = '✓'; });
+};
+var lb = document.getElementById('lb'), lbimg = document.getElementById('lbimg');
+document.addEventListener('click', function (e) {
+  var im = e.target.closest('img[data-zoom]');
+  if (im) { lbimg.src = im.src; lbimg.alt = im.alt; lb.classList.add('on'); }
+});
+lb.onclick = function () { lb.classList.remove('on'); };
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('on'); });
+apply();
+fetch('versions.txt').then(function (r) { return r.ok ? r.text() : ''; }).then(function (txt) {
+  var m = txt && txt.match(/^luci-theme-corenet\s+(\S+)/m);
+  if (m) { document.getElementById('ver').textContent = m[1]; return; }
+  return fetch('https://api.github.com/repos/Plus98ir/luci-theme-corenet/releases/latest').then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.tag_name) document.getElementById('ver').textContent = j.tag_name;
+  });
+}).catch(function () {});
+</script>
+<script data-goatcounter="https://plus98.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="https://corenetbase.com/support.js" defer></script>
+</body>
+</html>
