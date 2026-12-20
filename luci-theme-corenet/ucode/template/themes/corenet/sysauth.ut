@@ -48,6 +48,7 @@
 		var u = document.getElementById('luci_username');
 		(u.value ? pw : u).focus();
 		f.addEventListener('submit', function () { b.classList.add('busy'); b.disabled = true; });
+		window.addEventListener('pageshow', function () { b.classList.remove('busy'); b.disabled = false; });
 		document.getElementById('cn-login-lang').addEventListener('click', function () {
 			var d = document.documentElement, l = d.getAttribute('data-cn-lang') === 'fa' ? 'en' : 'fa';
 			d.setAttribute('data-cn-lang', l);

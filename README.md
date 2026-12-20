@@ -29,6 +29,11 @@ TA53aFyGNfSAcrCaJi9QmA9x5W47nPJcf7
 
 ### What's new
 
+**v1.3.1** (2026-12-20)
+- 📱 **Mobile ping display (PassWall / PassWall 2)** — Ping, TCPing and URL Test values in Node List no longer truncate to `10...` on phones and narrow screens.
+- 🔔 **Notification Dismiss** — dismissed banners (such as on Traffic Quota or Software) now always disappear cleanly, including when OS reduced-motion is enabled (`prefers-reduced-motion: reduce`).
+- ✨ **UI & RTL polish** — eliminated a +5 px horizontal overflow from `#cn-top`, cleaned up double borders on mobile tables, improved contrast on the `Save & Apply ▾` dropdown arrow, fixed Persian RTL alignment/bidi on the dashboard, synced mobile `theme-color` in light mode, locked background scroll when the mobile menu/search is open, and fixed browser Back button state on the login form.
+
 **v1.3.0** (2026-12-10)
 - 🌍 **Package server switch** — if *Update lists…* gets no answer (downloads.openwrt.org is blocked or slow in many places), CoreNet tests the official OpenWrt mirrors from the router and offers to switch with one click. Also any time with the **Package server** button on System › Software. A stuck update is stopped automatically.
 - 🔁 **The mirror survives firmware upgrades** — a new firmware resets the feed list to the official server; CoreNet puts your mirror back on the first boot (`/etc/corenet/` is kept and `/etc/rc.local` re-applies it).

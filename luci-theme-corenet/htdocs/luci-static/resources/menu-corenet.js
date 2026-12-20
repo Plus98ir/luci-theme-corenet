@@ -181,13 +181,30 @@ return baseclass.extend({
 
 		watchImages();
 
-		/* LuCI removes a dismissed notification on "transitionend", but the
-		   theme fades it with an animation - remove it when that ends */
-		document.addEventListener('animationend', (ev) => {
-			const n = ev.target;
-			if (n && n.classList && n.classList.contains('alert-message') && n.classList.contains('fade-out') && n.parentNode)
-				n.parentNode.removeChild(n);
-		});
+		/* Ensure dismissed LuCI notifications are always removed from the DOM,
+		   including under prefers-reduced-motion where transitionend/animationend never fire. */
+		const dismissMsg = (n) => {
+			if (!n || n._cnDismissing || !n.parentNode) return;
+			n._cnDismissing = true;
+			const rm = () => { if (n.parentNode) n.parentNode.removeChild(n); };
+			const cs = window.getComputedStyle(n);
+			const dur = parseFloat(cs.transitionDuration) || parseFloat(cs.animationDuration) || 0;
+			if (!dur || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+				rm();
+				return;
+			}
+			n.addEventListener('transitionend', rm, { once: true });
+			n.addEventListener('animationend', rm, { once: true });
+			window.setTimeout(rm, Math.ceil(dur * 1000) + 80);
+		};
+		const watchTarget = $('#maincontent') || document.body;
+		new MutationObserver((list) => {
+			for (const mu of list) {
+				const n = mu.target;
+				if (n && n.nodeType == 1 && n.classList.contains('alert-message') && n.classList.contains('fade-out'))
+					dismissMsg(n);
+			}
+		}).observe(watchTarget, { attributes: true, attributeFilter: [ 'class' ], subtree: true });
 
 		ui.menu.load().then((tree) => this.render(tree));
 	},
@@ -561,6 +578,9 @@ return baseclass.extend({
 				ev.preventDefault();
 				this.openPalette();
 			}
+			else if (ev.key == 'Escape' && document.body.classList.contains('cn-nav-open')) {
+				closeNav();
+			}
 			else if (ev.key == '/' && !typing && !document.body.classList.contains('modal-overlay-active')) {
 				ev.preventDefault();
 				this.openPalette();
@@ -817,7 +837,7 @@ return baseclass.extend({
 		if (wan) {
 			const ip = ((wan['ipv4-address'] || [])[0] || {}).address;
 			ci.appendChild(txt('div', 'cn-big cn-ltr', ip || '—'));
-			ci.appendChild(txt('div', 'cn-sub', (wan.interface || '') + ' · ' + (wan.proto || '').toUpperCase() + ' · ' + fmtUptime(wan.uptime)));
+			ci.appendChild(txt('div', 'cn-sub', '\u2066' + (wan.interface || '') + ' · ' + (wan.proto || '').toUpperCase() + '\u2069 · ' + fmtUptime(wan.uptime)));
 		}
 		grid.appendChild(ci);
 
